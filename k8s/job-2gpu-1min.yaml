@@ -1,0 +1,100 @@
+# Self-contained reproducible Job: clone torchtitan-npu assets, create the
+# pinned TorchTitan 0.4.0 + torch 2.15.0+cu132 venv, then run 150 steps on 2 GPUs.
+# Apply with k8s/deploy.sh (which creates ConfigMap deepseek-train-files first).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: deepseek-train-2gpu-1min
+  namespace: gpu-batch
+  labels:
+    app: deepseek-train-2gpu-1min
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: deepseek-train-2gpu-1min
+    spec:
+      nodeName: h3c0
+      restartPolicy: Never
+      initContainers:
+      - name: fetch-torchtitan-npu
+        image: localhost/devbox:cuda13.0.2-rdma-v3-full
+        imagePullPolicy: Never
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          git clone --depth 1 https://gitcode.com/cann/torchtitan-npu.git /work/src
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: work
+          mountPath: /work
+      containers:
+      - name: train
+        image: localhost/devbox:cuda13.0.2-rdma-v3-full
+        imagePullPolicy: Never
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          mkdir -p /work/repo/recipes /work/repo/scripts /work/outputs
+          cp /work/files/c4_v4_gpu.py /work/repo/recipes/c4_v4_gpu.py
+          touch /work/repo/recipes/__init__.py
+          cp /work/files/run_train_2gpu.sh /work/repo/scripts/run_train_2gpu.sh
+          cp /work/files/bootstrap_env.sh /work/repo/scripts/bootstrap_env.sh
+          chmod +x /work/repo/scripts/run_train_2gpu.sh /work/repo/scripts/bootstrap_env.sh
+          bash /work/repo/scripts/bootstrap_env.sh /work/venv
+          export PYTHON_BIN=/work/venv/bin/python
+          export C4_DATA_FILE=/work/src/tests/assets/c4_test/data.json
+          export TOKENIZER_DIR=/work/src/tests/assets/deepseek_v3
+          export DUMP_FOLDER=/work/outputs
+          export TRAIN_STEPS=150 LOG_FREQ=1
+          export NCCL_P2P_DISABLE=1 HF_DATASETS_OFFLINE=1 HF_HUB_OFFLINE=1
+          bash /work/repo/scripts/run_train_2gpu.sh | tee /work/train.log
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits:
+            nvidia.com/gpu: "2"
+            cpu: "16"
+            memory: 48Gi
+          requests:
+            nvidia.com/gpu: "2"
+            cpu: "16"
+            memory: 48Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: work
+          mountPath: /work
+        - name: files
+          mountPath: /work/files
+          readOnly: true
+        - name: dshm
+          mountPath: /dev/shm
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1002
+        runAsGroup: 1002
+        fsGroup: 1002
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name: work
+        emptyDir:
+          sizeLimit: 100Gi
+      - name: files
+        configMap:
+          name: deepseek-train-files
+      - name: dshm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 4Gi

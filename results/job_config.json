@@ -1,0 +1,1848 @@
+{
+  "optim": {
+    "optimizer": {
+      "optimizers": [
+        {
+          "pattern": ".*",
+          "lr": 0.0008,
+          "betas": [
+            0.9,
+            0.95
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.1,
+          "foreach": true,
+          "fused": false,
+          "moment_dtype": "parameter"
+        }
+      ]
+    },
+    "lr_scheduler": {
+      "warmup_steps": 2,
+      "total_steps": null,
+      "decay_ratio": 0.8,
+      "decay_type": "linear",
+      "min_lr_factor": 0.0
+    },
+    "ema": null,
+    "max_norm": 1.0,
+    "gradient_clipper": {},
+    "enable_cuda_graph": false
+  },
+  "training": {
+    "num_tokens_per_microbatch_per_dp_rank": 16384,
+    "num_tokens_per_train_step": -1,
+    "max_context_length": 2048,
+    "steps": 150,
+    "enable_cpu_offload": false,
+    "disable_cuda_graphs": true,
+    "cuda_graph_per_microbatch_group": false,
+    "preprocess_microbatch_groups_lazily": false,
+    "dtype": "float32",
+    "mixed_precision_param": "bfloat16",
+    "mixed_precision_reduce": "float32"
+  },
+  "garbage_collector": {
+    "gc_freq": 50,
+    "debug": false
+  },
+  "parallelism": {
+    "data_parallel_replicate_degree": 1,
+    "data_parallel_shard_degree": 2,
+    "fsdp_reshard_after_forward": "always",
+    "fsdp_defer_gradient_reduction": false,
+    "fsdp_symm_mem_scope": null,
+    "tensor_parallel_degree": 1,
+    "enable_sequence_parallel": true,
+    "pipeline_parallel_degree": 1,
+    "pipeline_parallel_module_fqns_per_model_part": null,
+    "pipeline_parallel_first_stage_less_layers": 1,
+    "pipeline_parallel_last_stage_less_layers": 1,
+    "pipeline_parallel_layers_per_stage": null,
+    "pipeline_parallel_schedule": "1F1B",
+    "pipeline_parallel_schedule_csv": "",
+    "num_pp_microbatches": 1,
+    "pipeline_parallel_max_outstanding_sends": null,
+    "pp_max_unsharded_active_stages": null,
+    "pp_num_unshard_lookahead_factor": "auto",
+    "context_parallel_degree": 1,
+    "context_parallel_load_balancer": null,
+    "expert_parallel_degree": 1,
+    "save_parallelism_folder": null
+  },
+  "checkpointer": null,
+  "activation_remat": null,
+  "profiler": {
+    "enable_profiling": false,
+    "save_traces_folder": "profiling/traces",
+    "profile_freq": 10,
+    "profiler_repeat": null,
+    "profiler_skip_first": null,
+    "profiler_skip_first_wait": null,
+    "profiler_active": 1,
+    "profiler_warmup": 3,
+    "enable_memory_snapshot": false,
+    "memory_snapshot_freq": null,
+    "save_memory_snapshot_folder": "profiling/memory_snapshot",
+    "memory_snapshot_max_entries": 1000000,
+    "cuspy": null
+  },
+  "sdc_replayer": null,
+  "comm": {
+    "init_timeout_seconds": 300,
+    "train_timeout_seconds": 100,
+    "trace_buf_size": 20000,
+    "save_traces_folder": "comm_traces",
+    "save_traces_file_prefix": "rank_",
+    "backend": "default"
+  },
+  "debug": {
+    "seed": 42,
+    "distinct_seed_mesh_axes": [
+      "pp"
+    ],
+    "spmd_typechecking": false,
+    "deterministic": false,
+    "deterministic_warn_only": false,
+    "detect_anomaly": false,
+    "batch_invariant": false,
+    "print_config": false,
+    "save_config_file": "job_config.json",
+    "enable_structured_logging": true
+  },
+  "loss": {
+    "num_chunks": 8,
+    "loss_fn": {
+      "global_vocab_size": 2048
+    }
+  },
+  "dist_moe_runtime": null,
+  "model": {
+    "param_init": null,
+    "sharding_config": null,
+    "local_compile_regions": [],
+    "max_context_length": 2048,
+    "dim": 256,
+    "vocab_size": 2048,
+    "lm_head": {
+      "param_init": {
+        "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.0625, a=-0.1875, b=0.1875)",
+        "bias": "<function zeros_ at 0x7559f1434220>"
+      },
+      "sharding_config": {
+        "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, in_dst_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), local_spmd=False)"
+      },
+      "in_features": 256,
+      "out_features": 2048,
+      "num_linears": 1,
+      "bias": false,
+      "inplace_wgrad_accum": true
+    },
+    "tok_embeddings": {
+      "param_init": {
+        "weight": "functools.partial(<function normal_ at 0x7559f15f7ec0>, std=1.0)"
+      },
+      "sharding_config": {
+        "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, in_dst_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: P}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), local_spmd=True)"
+      },
+      "num_embeddings": 2048,
+      "embedding_dim": 256,
+      "padding_idx": null
+    },
+    "norm": {
+      "param_init": {
+        "weight": "<function ones_ at 0x7559f1434180>"
+      },
+      "sharding_config": {
+        "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), local_spmd=False)"
+      },
+      "normalized_shape": 256,
+      "eps": 1e-06,
+      "elementwise_affine": true
+    },
+    "layers": [
+      {
+        "param_init": null,
+        "sharding_config": null,
+        "attention": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+          },
+          "n_heads": 16,
+          "inner_attention": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_dst_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), local_spmd=True)"
+            },
+            "window_size": 16,
+            "compress_ratio": 0,
+            "softmax_scale": 0.0625,
+            "index_topk": 16,
+            "aux_loss": null
+          },
+          "dim": 256,
+          "rope": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "dim": 32,
+            "max_context_length": 2048,
+            "theta": 10000.0,
+            "scaling": "none",
+            "scaling_factor": 8.0,
+            "low_freq_factor": 1.0,
+            "high_freq_factor": 4.0,
+            "original_max_position_embeddings": 8192,
+            "rope_factor": 1.0,
+            "beta_fast": 32.0,
+            "beta_slow": 1.0,
+            "original_seq_len": 4096,
+            "truncate": true
+          },
+          "head_dim": 256,
+          "rope_head_dim": 32,
+          "q_lora_rank": 128,
+          "o_lora_rank": 128,
+          "n_groups": 2,
+          "compress_ratio": 0,
+          "norm_eps": 1e-06,
+          "index_n_heads": 8,
+          "index_head_dim": 64,
+          "n_layers": 4,
+          "layer_id": 0,
+          "mask_type": "causal",
+          "wq_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 128,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "q_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 128,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wq_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 128,
+            "out_features": 4096,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wkv": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "kv_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 256,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wo_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 2048,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wo_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: I}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "attn_sink": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 1,
+            "out_features": 16,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "compressor": null,
+          "compressor_128": null,
+          "indexer": null
+        },
+        "feed_forward": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'expert_bias_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "num_experts": 4,
+          "routed_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_scores_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_expert_ids_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'num_local_tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None)}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=True)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function fused_grouped_gate_up_param_init.<locals>.init at 0x7557a77aa200>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.014142135623730949)"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1
+            },
+            "token_dispatcher": {
+              "param_init": null,
+              "sharding_config": null,
+              "num_experts": 4,
+              "top_k": 3
+            },
+            "activation_fn": {},
+            "output_postprocess": null
+          },
+          "router": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None), 'tid2eid': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>)))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "num_experts": 4,
+            "gate": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.014142135623730949)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 4,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true,
+              "backward_mode": "hi_mid_lo"
+            },
+            "score_func": {},
+            "top_k": 3,
+            "route_norm": false,
+            "route_norm_epsilon": 1e-20,
+            "route_scale": 1.5,
+            "aux_loss": null,
+            "freeze_gate": false,
+            "vocab_size": 2048,
+            "n_hash_layers": 2,
+            "layer_id": 0
+          },
+          "load_balance_coeff": 0.001,
+          "freeze_expert_bias": false,
+          "shared_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function _make_fused_linear_init.<locals>._init at 0x7557a77aa5c0>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None, <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=True)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.014142135623730949)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "activation_fn": {}
+          }
+        },
+        "attention_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "ffn_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "hc_attn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_ffn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_post": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'residual': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), 'post': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'comb': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), out_dst_shardings=None, local_spmd=False)"
+          }
+        }
+      },
+      {
+        "param_init": null,
+        "sharding_config": null,
+        "attention": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+          },
+          "n_heads": 16,
+          "inner_attention": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_dst_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), local_spmd=True)"
+            },
+            "window_size": 16,
+            "compress_ratio": 0,
+            "softmax_scale": 0.0625,
+            "index_topk": 16,
+            "aux_loss": null
+          },
+          "dim": 256,
+          "rope": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "dim": 32,
+            "max_context_length": 2048,
+            "theta": 10000.0,
+            "scaling": "none",
+            "scaling_factor": 8.0,
+            "low_freq_factor": 1.0,
+            "high_freq_factor": 4.0,
+            "original_max_position_embeddings": 8192,
+            "rope_factor": 1.0,
+            "beta_fast": 32.0,
+            "beta_slow": 1.0,
+            "original_seq_len": 4096,
+            "truncate": true
+          },
+          "head_dim": 256,
+          "rope_head_dim": 32,
+          "q_lora_rank": 128,
+          "o_lora_rank": 128,
+          "n_groups": 2,
+          "compress_ratio": 0,
+          "norm_eps": 1e-06,
+          "index_n_heads": 8,
+          "index_head_dim": 64,
+          "n_layers": 4,
+          "layer_id": 1,
+          "mask_type": "causal",
+          "wq_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 128,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "q_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 128,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wq_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 128,
+            "out_features": 4096,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wkv": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "kv_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 256,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wo_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 2048,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wo_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: I}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "attn_sink": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 1,
+            "out_features": 16,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "compressor": null,
+          "compressor_128": null,
+          "indexer": null
+        },
+        "feed_forward": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'expert_bias_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "num_experts": 4,
+          "routed_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_scores_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_expert_ids_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'num_local_tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None)}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=True)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function fused_grouped_gate_up_param_init.<locals>.init at 0x7557a77abe20>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.01)"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1
+            },
+            "token_dispatcher": {
+              "param_init": null,
+              "sharding_config": null,
+              "num_experts": 4,
+              "top_k": 3
+            },
+            "activation_fn": {},
+            "output_postprocess": null
+          },
+          "router": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None), 'tid2eid': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>)))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "num_experts": 4,
+            "gate": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.01)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 4,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true,
+              "backward_mode": "hi_mid_lo"
+            },
+            "score_func": {},
+            "top_k": 3,
+            "route_norm": false,
+            "route_norm_epsilon": 1e-20,
+            "route_scale": 1.5,
+            "aux_loss": null,
+            "freeze_gate": false,
+            "vocab_size": 2048,
+            "n_hash_layers": 2,
+            "layer_id": 1
+          },
+          "load_balance_coeff": 0.001,
+          "freeze_expert_bias": false,
+          "shared_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function _make_fused_linear_init.<locals>._init at 0x7557a77b4220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None, <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=True)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.01)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "activation_fn": {}
+          }
+        },
+        "attention_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "ffn_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "hc_attn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_ffn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_post": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'residual': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), 'post': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'comb': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), out_dst_shardings=None, local_spmd=False)"
+          }
+        }
+      },
+      {
+        "param_init": null,
+        "sharding_config": null,
+        "attention": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+          },
+          "n_heads": 16,
+          "inner_attention": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'cmp_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'idx_q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'idx_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'idx_w': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, in_dst_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'cmp_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'idx_q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'idx_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'idx_w': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), local_spmd=True)"
+            },
+            "window_size": 16,
+            "compress_ratio": 4,
+            "softmax_scale": 0.0625,
+            "index_topk": 16,
+            "aux_loss": {
+              "param_init": null,
+              "sharding_config": null,
+              "coeff": 0.01,
+              "reduce_mesh": "loss",
+              "softmax_scale": 0.0625,
+              "num_heads": 16,
+              "compress_ratio": 4,
+              "chunk_size": 128,
+              "mass_weighted": false
+            }
+          },
+          "dim": 256,
+          "rope": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "dim": 32,
+            "max_context_length": 2048,
+            "theta": 40000.0,
+            "scaling": "yarn",
+            "scaling_factor": 8.0,
+            "low_freq_factor": 1.0,
+            "high_freq_factor": 4.0,
+            "original_max_position_embeddings": 8192,
+            "rope_factor": 4.0,
+            "beta_fast": 32.0,
+            "beta_slow": 1.0,
+            "original_seq_len": 65536,
+            "truncate": true
+          },
+          "head_dim": 256,
+          "rope_head_dim": 32,
+          "q_lora_rank": 128,
+          "o_lora_rank": 128,
+          "n_groups": 2,
+          "compress_ratio": 4,
+          "norm_eps": 1e-06,
+          "index_n_heads": 8,
+          "index_head_dim": 64,
+          "n_layers": 4,
+          "layer_id": 2,
+          "mask_type": "causal",
+          "wq_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 128,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "q_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 128,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wq_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 128,
+            "out_features": 4096,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wkv": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "kv_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 256,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wo_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 2048,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wo_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: I}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "attn_sink": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 1,
+            "out_features": 16,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "compressor": {
+            "param_init": {
+              "ape": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'ape': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "rope": {
+              "param_init": null,
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "dim": 32,
+              "max_context_length": 2048,
+              "theta": 40000.0,
+              "scaling": "yarn",
+              "scaling_factor": 8.0,
+              "low_freq_factor": 1.0,
+              "high_freq_factor": 4.0,
+              "original_max_position_embeddings": 8192,
+              "rope_factor": 4.0,
+              "beta_fast": 32.0,
+              "beta_slow": 1.0,
+              "original_seq_len": 65536,
+              "truncate": true
+            },
+            "wkv": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 512,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": false
+            },
+            "wgate": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 512,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": false
+            },
+            "norm": {
+              "param_init": {
+                "weight": "<function ones_ at 0x7559f1434180>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "normalized_shape": 256,
+              "eps": 1e-06,
+              "elementwise_affine": true
+            },
+            "head_dim": 256,
+            "rope_head_dim": 32,
+            "compress_ratio": 4
+          },
+          "compressor_128": null,
+          "indexer": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'qr': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, in_dst_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'qr': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "rope": {
+              "param_init": null,
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "dim": 32,
+              "max_context_length": 2048,
+              "theta": 40000.0,
+              "scaling": "yarn",
+              "scaling_factor": 8.0,
+              "low_freq_factor": 1.0,
+              "high_freq_factor": 4.0,
+              "original_max_position_embeddings": 8192,
+              "rope_factor": 4.0,
+              "beta_fast": 32.0,
+              "beta_slow": 1.0,
+              "original_seq_len": 65536,
+              "truncate": true
+            },
+            "wq_b": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 128,
+              "out_features": 512,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "weights_proj": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 8,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "compressor": {
+              "param_init": {
+                "ape": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'ape': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "rope": {
+                "param_init": null,
+                "sharding_config": {
+                  "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+                },
+                "dim": 32,
+                "max_context_length": 2048,
+                "theta": 40000.0,
+                "scaling": "yarn",
+                "scaling_factor": 8.0,
+                "low_freq_factor": 1.0,
+                "high_freq_factor": 4.0,
+                "original_max_position_embeddings": 8192,
+                "rope_factor": 4.0,
+                "beta_fast": 32.0,
+                "beta_slow": 1.0,
+                "original_seq_len": 65536,
+                "truncate": true
+              },
+              "wkv": {
+                "param_init": {
+                  "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                  "bias": "<function zeros_ at 0x7559f1434220>"
+                },
+                "sharding_config": {
+                  "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+                },
+                "in_features": 256,
+                "out_features": 128,
+                "num_linears": 1,
+                "bias": false,
+                "inplace_wgrad_accum": false
+              },
+              "wgate": {
+                "param_init": {
+                  "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                  "bias": "<function zeros_ at 0x7559f1434220>"
+                },
+                "sharding_config": {
+                  "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+                },
+                "in_features": 256,
+                "out_features": 128,
+                "num_linears": 1,
+                "bias": false,
+                "inplace_wgrad_accum": false
+              },
+              "norm": {
+                "param_init": {
+                  "weight": "<function ones_ at 0x7559f1434180>"
+                },
+                "sharding_config": {
+                  "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+                },
+                "normalized_shape": 64,
+                "eps": 1e-06,
+                "elementwise_affine": true
+              },
+              "head_dim": 64,
+              "rope_head_dim": 32,
+              "compress_ratio": 4
+            },
+            "num_index_heads": 8,
+            "index_head_dim": 64,
+            "rope_head_dim": 32
+          }
+        },
+        "feed_forward": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'expert_bias_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "num_experts": 4,
+          "routed_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_scores_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_expert_ids_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'num_local_tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None)}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=True)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function fused_grouped_gate_up_param_init.<locals>.init at 0x7557a77b6480>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.008164965809277261)"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1
+            },
+            "token_dispatcher": {
+              "param_init": null,
+              "sharding_config": null,
+              "num_experts": 4,
+              "top_k": 3
+            },
+            "activation_fn": {},
+            "output_postprocess": null
+          },
+          "router": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>)))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "num_experts": 4,
+            "gate": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.008164965809277261)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 4,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true,
+              "backward_mode": "hi_mid_lo"
+            },
+            "score_func": {},
+            "top_k": 3,
+            "route_norm": false,
+            "route_norm_epsilon": 1e-20,
+            "route_scale": 1.5,
+            "aux_loss": null,
+            "freeze_gate": false,
+            "vocab_size": 2048,
+            "n_hash_layers": 2,
+            "layer_id": 2
+          },
+          "load_balance_coeff": 0.001,
+          "freeze_expert_bias": false,
+          "shared_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function _make_fused_linear_init.<locals>._init at 0x7557a77b6840>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None, <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=True)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.008164965809277261)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "activation_fn": {}
+          }
+        },
+        "attention_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "ffn_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "hc_attn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_ffn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_post": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'residual': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), 'post': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'comb': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), out_dst_shardings=None, local_spmd=False)"
+          }
+        }
+      },
+      {
+        "param_init": null,
+        "sharding_config": null,
+        "attention": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+          },
+          "n_heads": 16,
+          "inner_attention": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'cmp_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_dst_shardings={'q': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), 'swa_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'cmp_k': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None)), 'attn_sink': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), local_spmd=True)"
+            },
+            "window_size": 16,
+            "compress_ratio": 128,
+            "softmax_scale": 0.0625,
+            "index_topk": 16,
+            "aux_loss": null
+          },
+          "dim": 256,
+          "rope": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "dim": 32,
+            "max_context_length": 2048,
+            "theta": 40000.0,
+            "scaling": "yarn",
+            "scaling_factor": 8.0,
+            "low_freq_factor": 1.0,
+            "high_freq_factor": 4.0,
+            "original_max_position_embeddings": 8192,
+            "rope_factor": 4.0,
+            "beta_fast": 32.0,
+            "beta_slow": 1.0,
+            "original_seq_len": 65536,
+            "truncate": true
+          },
+          "head_dim": 256,
+          "rope_head_dim": 32,
+          "q_lora_rank": 128,
+          "o_lora_rank": 128,
+          "n_groups": 2,
+          "compress_ratio": 128,
+          "norm_eps": 1e-06,
+          "index_n_heads": 8,
+          "index_head_dim": 64,
+          "n_layers": 4,
+          "layer_id": 3,
+          "mask_type": "causal",
+          "wq_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 128,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "q_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 128,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wq_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 128,
+            "out_features": 4096,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wkv": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "kv_norm": {
+            "param_init": {
+              "weight": "<function ones_ at 0x7559f1434180>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "normalized_shape": 256,
+            "eps": 1e-06,
+            "elementwise_affine": true
+          },
+          "wo_a": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 2048,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "wo_b": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: I}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 256,
+            "out_features": 256,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "attn_sink": {
+            "param_init": {
+              "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+              "bias": "<function zeros_ at 0x7559f1434220>"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(0)}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "in_features": 1,
+            "out_features": 16,
+            "num_linears": 1,
+            "bias": false,
+            "inplace_wgrad_accum": true
+          },
+          "compressor": null,
+          "compressor_128": {
+            "param_init": {
+              "ape": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+            },
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'ape': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "rope": {
+              "param_init": null,
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'cache': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "dim": 32,
+              "max_context_length": 2048,
+              "theta": 40000.0,
+              "scaling": "yarn",
+              "scaling_factor": 8.0,
+              "low_freq_factor": 1.0,
+              "high_freq_factor": 4.0,
+              "original_max_position_embeddings": 8192,
+              "rope_factor": 4.0,
+              "beta_fast": 32.0,
+              "beta_slow": 1.0,
+              "original_seq_len": 65536,
+              "truncate": true
+            },
+            "wkv": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": false
+            },
+            "wgate": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": false
+            },
+            "norm": {
+              "param_init": {
+                "weight": "<function ones_ at 0x7559f1434180>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "normalized_shape": 256,
+              "eps": 1e-06,
+              "elementwise_affine": true
+            },
+            "head_dim": 256,
+            "rope_head_dim": 32,
+            "compress_ratio": 128
+          },
+          "indexer": null
+        },
+        "feed_forward": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'expert_bias_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: R}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>)))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "num_experts": 4,
+          "routed_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_scores_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'topk_expert_ids_TK': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'num_local_tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None)}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=True)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function fused_grouped_gate_up_param_init.<locals>.init at 0x7557a77c4400>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.0070710678118654745)"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "group_size": 4,
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1
+            },
+            "token_dispatcher": {
+              "param_init": null,
+              "sharding_config": null,
+              "num_experts": 4,
+              "top_k": 3
+            },
+            "activation_fn": {},
+            "output_postprocess": null
+          },
+          "router": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={'tokens_per_expert_E': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: P, <MeshAxisName.CP: 'cp'>: P, <MeshAxisName.TP: 'tp'>: P}, partition_spec=None)}, in_src_shardings={'x_TD': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'padding_mask_T': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>)))}, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+            },
+            "num_experts": 4,
+            "gate": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.0070710678118654745)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings=None, in_dst_shardings=None, out_src_shardings=None, out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 4,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true,
+              "backward_mode": "hi_mid_lo"
+            },
+            "score_func": {},
+            "top_k": 3,
+            "route_norm": false,
+            "route_norm_epsilon": 1e-20,
+            "route_scale": 1.5,
+            "aux_loss": null,
+            "freeze_gate": false,
+            "vocab_size": 2048,
+            "n_hash_layers": 2,
+            "layer_id": 3
+          },
+          "load_balance_coeff": 0.001,
+          "freeze_expert_bias": false,
+          "shared_experts": {
+            "param_init": null,
+            "sharding_config": {
+              "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+            },
+            "w13": {
+              "param_init": {
+                "weight": "<function _make_fused_linear_init.<locals>._init at 0x7557a77c47c0>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), None, <MeshAxisName.TP: 'tp'>)), out_dst_shardings=None, local_spmd=True)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 2,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "w2": {
+              "param_init": {
+                "weight": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.0070710678118654745)",
+                "bias": "<function zeros_ at 0x7559f1434220>"
+              },
+              "sharding_config": {
+                "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: S(1)}, partition_spec=None), 'bias': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>), <MeshAxisName.TP: 'tp'>))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+              },
+              "in_features": 256,
+              "out_features": 256,
+              "num_linears": 1,
+              "bias": false,
+              "inplace_wgrad_accum": true
+            },
+            "activation_fn": {}
+          }
+        },
+        "attention_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "ffn_norm": {
+          "param_init": {
+            "weight": "<function ones_ at 0x7559f1434180>"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'weight': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'input': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+          },
+          "normalized_shape": 256,
+          "eps": 1e-06,
+          "elementwise_affine": true
+        },
+        "hc_attn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_ffn_pre": {
+          "param_init": {
+            "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+            "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+          },
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=(SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))), out_dst_shardings=None, local_spmd=False)"
+          },
+          "hc_mult": 4,
+          "dim": 256,
+          "sinkhorn_iters": 20,
+          "eps": 1e-06,
+          "norm_eps": 1e-06
+        },
+        "hc_post": {
+          "param_init": null,
+          "sharding_config": {
+            "repr": "ShardingConfig(state_shardings={}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'residual': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), 'post': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), 'comb': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None)), out_dst_shardings=None, local_spmd=False)"
+          }
+        }
+      }
+    ],
+    "enable_weight_tying": false,
+    "hc_mult": 4,
+    "n_mtp_layers": 0,
+    "compress_ratios": [
+      0,
+      0,
+      4,
+      128
+    ],
+    "n_layers": 4,
+    "norm_eps": 1e-06,
+    "hc_head": {
+      "param_init": {
+        "hc_fn": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+        "hc_base": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)",
+        "hc_scale": "functools.partial(<function trunc_normal_ at 0x7559f1434040>, std=0.02)"
+      },
+      "sharding_config": {
+        "repr": "ShardingConfig(state_shardings={'hc_fn': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_base': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None), 'hc_scale': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: R, <MeshAxisName.CP: 'cp'>: R, <MeshAxisName.TP: 'tp'>: R}, partition_spec=None)}, in_src_shardings={'x': SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None, None))}, in_dst_shardings=None, out_src_shardings=SpmdType(local_type={<MeshAxisName.DP: 'dp'>: V, <MeshAxisName.CP: 'cp'>: V, <MeshAxisName.TP: 'tp'>: V}, partition_spec=PartitionSpec((<MeshAxisName.DP: 'dp'>, <MeshAxisName.CP: 'cp'>, <MeshAxisName.TP: 'tp'>), None)), out_dst_shardings=None, local_spmd=False)"
+      },
+      "hc_mult": 4,
+      "dim": 256,
+      "norm_eps": 1e-06,
+      "eps": 1e-06
+    },
+    "mtp_layers": null
+  },
+  "hf_assets_path": "/work/repo/assets/deepseek_v3",
+  "metrics": {
+    "log_freq": 1,
+    "enable_tensorboard": true,
+    "disable_color_printing": false,
+    "save_tb_folder": "tb",
+    "save_for_all_ranks": false,
+    "enable_wandb": false
+  },
+  "tokenizer": {},
+  "dataloader": {
+    "max_num_documents": 64,
+    "num_mtp_layers": 0,
+    "dataset": {
+      "dataset": {
+        "source": {
+          "path": "json",
+          "split": "train",
+          "name": null,
+          "revision": null,
+          "load_dataset_kwargs": {
+            "data_files": "/work/repo/data/c4_test/data.json"
+          }
+        },
+        "pre_filters": [],
+        "processor": {
+          "text_fn": "<function _read_text at 0x7557a8fa1da0>"
+        },
+        "post_filters": [
+          "<function _c4_test_dataset.<locals>.<lambda> at 0x7557a77a8ea0>"
+        ]
+      }
+    },
+    "collator": {},
+    "seed": 42,
+    "shuffle": true,
+    "repeat": true,
+    "streaming_shuffle_buffer_size": 1000,
+    "read_options": {
+      "num_threads": 16,
+      "prefetch_buffer_size": 500
+    },
+    "num_prefetch_microbatches": 2
+  },
+  "validator": null,
+  "dump_folder": "/work/repo/outputs/final_1min",
+  "create_seed_checkpoint": false,
+  "override": {
+    "imports": []
+  }
+}

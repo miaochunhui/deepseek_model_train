@@ -1,0 +1,52 @@
+{
+  "framework": "torchtitan 0.4.0 (upstream TorchTitan pinned by CANN/torchtitan-npu); recipe adapted from torchtitan_npu_recipes/models/deepseek_v4.py and upstream tests/models/deepseek_v4.py",
+  "torchtitan_npu_commit": "801a830a16f04c6bf3a3569a5aa2f166b4cc6ebd",
+  "data": {
+    "path": "data/c4_test/data.json",
+    "rows": 2000,
+    "sha256": "07a274d2f6c903fd1c491260be302f99383930d31656f50de33ef467af6643b1"
+  },
+  "model": "DeepSeek-V4 debugmodel (4 layers, dim=256, 4 experts, vocab=2048), 10,601,565 params",
+  "parallelism": {
+    "gpus": 2,
+    "node": "h3c0",
+    "gpu_product": "NVIDIA RTX PRO 4500 Blackwell",
+    "gpu_memory_gib": 31.37,
+    "dp_shard": 2,
+    "ep": 1,
+    "fsdp_reshard_after_forward": "always"
+  },
+  "optimizer": "AdamW lr=8e-4 betas=(0.9,0.95) weight_decay=0.1",
+  "training": {
+    "steps": 150,
+    "tokens_per_train_step": 32768,
+    "seq_len": 2048,
+    "wall_seconds": 60.386,
+    "first_loss": 8.05223,
+    "last_loss": 2.39446,
+    "last_grad_norm": 0.2901,
+    "last_tps": 44852,
+    "last_tflops": 2.78,
+    "last_mfu_pct": 0.89
+  },
+  "environment": {
+    "image": "localhost/devbox:cuda13.0.2-rdma-v3-full",
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "driver": "595.84",
+    "cuda": "13.2",
+    "env": [
+      "NCCL_P2P_DISABLE=1",
+      "HF_DATASETS_OFFLINE=1",
+      "HF_HUB_OFFLINE=1",
+      "FORCE_REFERENCE_KERNELS=1",
+      "PATCH_DTENSOR_INIT=1"
+    ]
+  },
+  "notes": [
+    "Cluster nodes have NVIDIA GPUs only; torchtitan-npu requires Ascend torch_npu/CANN, so the run uses the upstream TorchTitan 0.4.0 version pinned by torchtitan-npu with the same DeepSeek-V4 debugmodel and c4_test data/tokenizer assets.",
+    "NCCL_P2P_DISABLE=1 is required in this container/driver combination: default P2P/CUMEM communicator init hangs; with P2P disabled 2-rank all_reduce succeeds.",
+    "Attn-gym Triton kernels cannot compile in the image (no C compiler) and SM120 is outside the CuTe SM100/103 path; FORCE_REFERENCE_KERNELS=1 selects the eager reference attention path and local_compile_regions=[] keeps the run eager.",
+    "PATCH_DTENSOR_INIT=1 initializes local DTensor shards directly to avoid a torch 2.15.0 trunc_normal_ rejection-sampling spin on DTensor parameters during FSDP2 initialization."
+  ]
+}

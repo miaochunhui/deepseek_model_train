@@ -1,93 +1,68 @@
 # deepseek_model_train
 
+> 2× GPU / 1 节点 K8s 上使用 **TorchTitan 0.4.0 + DeepSeek-V4 debugmodel + C4 测试数据** 完成的 1 分钟冒烟训练。
+>
+> - 框架参考：[CANN/torchtitan-npu](https://gitcode.com/cann/torchtitan-npu)（commit `801a830a16f04c6bf3a3569a5aa2f166b4cc6ebd`）
+> - 数据：[tests/assets/c4_test/data.json](https://gitcode.com/cann/torchtitan-npu/blob/master/tests/assets/c4_test/data.json)（2000 条 C4 抽样，`sha256=07a274d2f6c903fd1c491260be302f99383930d31656f50de33ef467af6643b1`）
+> - 集群参考：[h3c-gpu-cluster.html](https://docs.ai4everyone.top/projects/infra/files/docs/external/domains/h3c-gpu-cluster.html)
 
+## 1. 环境与关键说明
 
-## Getting started
+- **K8s 集群**：h3c GPU 集群（API `https://192.168.1.189:6443`，4 节点，每节点 8× NVIDIA RTX PRO 4500 Blackwell，32GB 显存/卡，驱动 595.84 / CUDA 13.2）。
+- **本次任务**：在单节点 `h3c0` 上申请 **2 块 GPU**（Pod `tt-npu-explore`，`nvidia.com/gpu: 2`），运行 DeepSeek-V4 debugmodel 在 C4 测试集上的训练 **150 steps / 60.386s**，退出码 0。
+- **硬件适配说明**：`torchtitan-npu` 是昇腾 NPU 插件（强依赖 `torch_npu`/CANN，不能在 NVIDIA GPU 上导入执行），而该 K8s 集群只有 NVIDIA GPU。因此本次运行使用 `torchtitan-npu` 在 `requirements.txt` 中锁定的上游 **TorchTitan 0.4.0**，复用其 DeepSeek-V4 debugmodel、上游 `torchtitan_recipes.tests.models.deepseek_v4` 配方结构以及从 `torchtitan-npu` 拉取的 `c4_test` 数据与 DeepSeek-V3 测试 tokenizer，在 CUDA 上执行测试训练。优化器使用通用 AdamW（训练步数/损失可在 `results/` 复核）。
+- **K8s 容器内已处理的适配点**（详见 `recipes/c4_v4_gpu.py` 与 `results/summary.json#notes`）：
+  1. `NCCL_P2P_DISABLE=1`：该容器/驱动组合下 NCCL 默认 P2P/CUMEM 通信器初始化会挂起；关闭 P2P 后 2-rank `all_reduce` 正常。
+  2. `FORCE_REFERENCE_KERNELS=1`：devbox 镜像无 C 编译器且 SM120 不在 attn-gym CuTe 的 SM100/103 支持列表，强制使用 attn-gym 的纯 PyTorch reference attention/indexer；`model_config.local_compile_regions=[]` 保持 eager，避免 Triton/Inductor 编译。
+  3. `PATCH_DTENSOR_INIT=1`：torch 2.15.0 下 DTensor `trunc_normal_` 拒绝采样可能卡在 `mask.any()`；改为对本地 DTensor shard 直接执行配置的初始化器。
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 2. 本次结果（`results/summary.json`）
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+| 项 | 值 |
+| --- | --- |
+| 节点 / GPU | `h3c0` / 2× NVIDIA RTX PRO 4500 Blackwell（31.37 GiB 可见/卡） |
+| 并行 | FSDP2 `dp_shard=2, ep=1`，`reshard_after_forward=always` |
+| 模型 | DeepSeek-V4 `debugmodel`：4 层、dim=256、4 experts、vocab=2048、10,601,565 参数 |
+| 数据 | `data/c4_test/data.json`（2000 条 C4 抽样） |
+| 训练 | 150 steps，32,768 tokens/step，seq_len=2048，lr=8e-4，AdamW |
+| 训练耗时 | **60.386s**（`Training starts at step 1` → `Training completed`）；进程总 wall ≈70.11s（含约 10s 环境/数据初始化） |
+| 首末指标 | step 1 loss 8.05223 / step 150 loss 2.39446；grad_norm 3.5895 → 0.2901 |
+| 末步吞吐 | 44,852 tps；2.78 TFLOPs；MFU 0.89%；显存 9.77 GiB（31.15%） |
+| 退出码 | 0 |
 
-## Add your files
+完整日志：`results/final_1min.log`；逐步指标：`results/metrics.csv`；TensorBoard/结构化日志/job_config：`results/` 下已解包保留。
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 3. 目录
 
+- `data/c4_test/data.json`：从 torchtitan-npu 拉取的 2000 条 C4 测试数据（JSONL）。
+- `assets/deepseek_v3/`：从 torchtitan-npu 拉取的 DeepSeek-V3 测试 tokenizer 资产。
+- `recipes/c4_v4_gpu.py`：`deepseek_v4_c4_2gpu` 训练配方（2 卡 FSDP2、DeepSeek-V4 debugmodel、C4 + tokenizer，含上述 GPU 环境适配开关）。
+- `scripts/bootstrap_env.sh`：Python 3.12 venv 安装脚本（`torch==2.15.0+cu132`、`torchtitan==0.4.0`、`tokenizers==0.23.2`，使用已验证内网镜像）。
+- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `NCCL_P2P_DISABLE=1`、离线 HF 环境）。
+- `k8s/pod-2gpu.yaml`：本次实际申请的 2 GPU Pod 清单。
+- `k8s/job-2gpu-1min.yaml` + `k8s/deploy.sh`：从零创建环境并复现 1 分钟训练的 K8s Job 清单（`nodeName: h3c0`，2 GPU，48Gi 内存，ConfigMap 挂载 recipe/脚本，initContainer 拉取 torchtitan-npu 的测试数据/tokenizer）。
+- `results/`：本次运行证据，详见 `results/README.md`。
+
+## 4. 在本地重新运行（已有 venv/代码环境时）
+
+```bash
+python3 -m venv .venv
+bash scripts/bootstrap_env.sh .venv
+PYTHON_BIN="$PWD/.venv/bin/python" TRAIN_STEPS=150 LOG_FREQ=1 \
+  bash scripts/run_train_2gpu.sh
 ```
-cd existing_repo
-git remote add origin https://gitlab.ai4everyone.top/mch/deepseek_model_train.git
-git branch -M main
-git push -uf origin main
+
+在 K8s 上提交可复现 Job（需要具备 `gpu-batch` 创建权限的 kubeconfig）：
+
+```bash
+KUBECTL="kubectl --kubeconfig ~/.kube/h3c-gpu-admin.conf" bash k8s/deploy.sh
 ```
 
-## Integrate with your tools
+## 5. 证据索引
 
-* [Set up project integrations](https://gitlab.ai4everyone.top/mch/deepseek_model_train/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- 原始训练日志：`results/final_1min.log`
+- 指标摘要：`results/summary.json`、`results/metrics.csv`
+- 训练配置快照：`results/job_config.json`
+- TensorBoard 事件与结构化日志：`results/tb/`、`results/structured_logs/`
+- K8s 对象与节点 GPU 证据：`results/k8s-evidence.txt`
+- 上游源码：`torchtitan-npu` commit `801a830a16f04c6bf3a3569a5aa2f166b4cc6ebd`；数据/ tokenizer 的 sha256 记录在 `results/summary.json`

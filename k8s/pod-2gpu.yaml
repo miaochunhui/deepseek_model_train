@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tt-npu-explore
+  namespace: gpu-batch
+  labels:
+    app: tt-npu-explore
+spec:
+  nodeName: h3c0
+  restartPolicy: Never
+  containers:
+  - name: main
+    image: localhost/devbox:cuda13.0.2-rdma-v3-full
+    imagePullPolicy: Never
+    command: ["sleep", "infinity"]
+    resources:
+      limits:
+        nvidia.com/gpu: "2"
+        cpu: "16"
+        memory: 48Gi
+      requests:
+        nvidia.com/gpu: "2"
+        cpu: "16"
+        memory: 48Gi
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+    - name: work
+      mountPath: /work
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1002
+    runAsGroup: 1002
+    fsGroup: 1002
+    seccompProfile:
+      type: RuntimeDefault
+  volumes:
+  - name: work
+    emptyDir:
+      sizeLimit: 100Gi

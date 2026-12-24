@@ -1,0 +1,180 @@
+===POD
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    cni.projectcalico.org/containerID: ef79ad1464a1b024d5d4fd638b1a26f9acd221c8b715b1ddfc1770048eb10606
+    cni.projectcalico.org/podIP: 10.244.79.54/32
+    cni.projectcalico.org/podIPs: 10.244.79.54/32
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Pod","metadata":{"annotations":{},"labels":{"app":"tt-npu-explore"},"name":"tt-npu-explore","namespace":"gpu-batch"},"spec":{"containers":[{"command":["sleep","infinity"],"image":"localhost/devbox:cuda13.0.2-rdma-v3-full","imagePullPolicy":"Never","name":"main","resources":{"limits":{"cpu":"16","memory":"48Gi","nvidia.com/gpu":"2"},"requests":{"cpu":"16","memory":"48Gi","nvidia.com/gpu":"2"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}},"volumeMounts":[{"mountPath":"/work","name":"work"}]}],"nodeName":"h3c0","restartPolicy":"Never","securityContext":{"fsGroup":1002,"runAsGroup":1002,"runAsNonRoot":true,"runAsUser":1002,"seccompProfile":{"type":"RuntimeDefault"}},"volumes":[{"emptyDir":{"sizeLimit":"100Gi"},"name":"work"}]}}
+  creationTimestamp: "2026-12-24T12:23:14Z"
+  generation: 1
+  labels:
+    app: tt-npu-explore
+    topology.kubernetes.io/zone: h3c0
+  name: tt-npu-explore
+  namespace: gpu-batch
+  resourceVersion: "72194730"
+  uid: 6d8335cb-1c9f-4b66-b1c7-93ca818a0e02
+spec:
+  containers:
+  - command:
+    - sleep
+    - infinity
+    image: localhost/devbox:cuda13.0.2-rdma-v3-full
+    imagePullPolicy: Never
+    name: main
+    resources:
+      limits:
+        cpu: "16"
+        memory: 48Gi
+        nvidia.com/gpu: "2"
+      requests:
+        cpu: "16"
+        memory: 48Gi
+        nvidia.com/gpu: "2"
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /work
+      name: work
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-hfp2j
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: h3c0
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Never
+  schedulerName: default-scheduler
+  securityContext:
+    fsGroup: 1002
+    runAsGroup: 1002
+    runAsNonRoot: true
+    runAsUser: 1002
+    seccompProfile:
+      type: RuntimeDefault
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - emptyDir:
+      sizeLimit: 100Gi
+    name: work
+  - name: kube-api-access-hfp2j
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-24T12:23:15Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-24T12:23:14Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-24T12:23:15Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-24T12:23:15Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-24T12:23:14Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - allocatedResources:
+      cpu: "16"
+      memory: 48Gi
+      nvidia.com/gpu: "2"
+    containerID: containerd://b62bc0ba68483429349d317a327b74548adef644e85d57010e40d83491d374c7
+    image: localhost/devbox:cuda13.0.2-rdma-v3-full
+    imageID: sha256:9108b39d0dacc4322ad953450e771f53162f2a90f3c4e9408755b537449a1c02
+    lastState: {}
+    name: main
+    ready: true
+    resources:
+      limits:
+        cpu: "16"
+        memory: 48Gi
+        nvidia.com/gpu: "2"
+      requests:
+        cpu: "16"
+        memory: 48Gi
+        nvidia.com/gpu: "2"
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2026-12-24T12:23:14Z"
+    user:
+      linux:
+        gid: 1002
+        supplementalGroups:
+        - 1002
+        - 44
+        - 992
+        uid: 1002
+    volumeMounts:
+    - mountPath: /work
+      name: work
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-hfp2j
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 192.168.1.190
+  hostIPs:
+  - ip: 192.168.1.190
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.244.79.54
+  podIPs:
+  - ip: 10.244.79.54
+  qosClass: Guaranteed
+  startTime: "2026-12-24T12:23:14Z"
+===NODE_GPU
+NAME   GPU_ALLOC   GPU_PRODUCT                     DRIVER   CUDA
+h3c0   8           NVIDIA-RTX-PRO-4500-Blackwell   595.84   13.2
+===PODS_GPU
+NAME             NODE   GPU_LIMIT   STATUS
+tt-npu-explore   h3c0   2           Running
