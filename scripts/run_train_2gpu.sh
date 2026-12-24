@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Launch the 2-GPU C4 smoke training with upstream TorchTitan 0.4.0.
-# Usage: TRAIN_STEPS=150 NGPU=2 bash scripts/run_train_2gpu.sh
+# Default CONFIG is the optimized profile; use CONFIG=deepseek_v4_c4_2gpu for baseline.
+# Usage: TRAIN_STEPS=100 NGPU=2 bash scripts/run_train_2gpu.sh
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,7 +11,7 @@ PYTHON_BIN="${PYTHON_BIN:-python3}"
 export PYTHONPATH="$REPO_ROOT:${PYTHONPATH:-}"
 export NGPU="${NGPU:-2}"
 export MODULE="${MODULE:-recipes.c4_v4_gpu}"
-export CONFIG="${CONFIG:-deepseek_v4_c4_2gpu}"
+export CONFIG="${CONFIG:-deepseek_v4_c4_2gpu_optimized}"
 export C4_DATA_FILE="${C4_DATA_FILE:-$REPO_ROOT/data/c4_test/data.json}"
 export TOKENIZER_DIR="${TOKENIZER_DIR:-$REPO_ROOT/assets/deepseek_v3}"
 export DUMP_FOLDER="${DUMP_FOLDER:-$REPO_ROOT/outputs}"

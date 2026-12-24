@@ -1,0 +1,78 @@
+kernel total ms 190.63 count 7303
+GROUP aten_elementwise      67.40ms n=5201
+GROUP nccl                  52.07ms n=28
+GROUP aten_index            23.71ms n=182
+GROUP aten_reduce           17.13ms n=1046
+GROUP cutlass               13.92ms n=253
+GROUP aten_copy             10.57ms n=106
+GROUP other                  2.63ms n=284
+GROUP triton                 1.54ms n=63
+GROUP gemm                   1.35ms n=132
+GROUP softmax                0.31ms n=8
+TOP40:
+  24.24ms n=   13 avg= 1864.5us ncclDevKernel_AllGather_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+  12.01ms n=    7 avg= 1715.4us ncclDevKernel_ReduceScatter_Sum_f32_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+  10.82ms n=    2 avg= 5409.8us ncclDevKernel_AllReduce_Sum_u64_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+  10.68ms n=   38 avg=  281.1us void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float, float, float, a
+  10.16ms n=  143 avg=   71.1us void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+   9.19ms n=  512 avg=   18.0us void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+   7.94ms n=   22 avg=  360.9us void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned 
+   7.08ms n=   87 avg=   81.4us void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int
+   6.19ms n=    4 avg= 1548.6us _gather_attn_fwd_tma
+   5.85ms n=    4 avg= 1463.2us _gather_attn_bwd_dq
+   5.13ms n=   38 avg=  135.0us void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T
+   5.06ms n=  397 avg=   12.8us void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+   4.94ms n=    2 avg= 2469.1us _gather_attn_bwd_dsparse_kv
+   4.12ms n=   12 avg=  343.3us void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16,
+   3.97ms n=    5 avg=  793.4us ncclDevKernel_AllReduce_Sum_f32_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+   3.24ms n=   93 avg=   34.8us void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<float, c10::BFloat16>(at::Tens
+   3.17ms n=  367 avg=    8.6us void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte
+   3.09ms n=   32 avg=   96.4us void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>, fa
+   3.01ms n=   11 avg=  273.5us void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, 
+   3.00ms n=    4 avg=  749.3us _gather_attn_bwd_dlocal_kv_tma
+   2.92ms n=  327 avg=    8.9us void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::BFloat16, float>(at::Tens
+   2.86ms n= 1281 avg=    2.2us void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+   2.18ms n=    9 avg=  241.7us void (anonymous namespace)::indexing_backward_kernel<c10::BFloat16, 4>(long const*, long const*, c10::BFloat16 const*, c
+   2.15ms n=   52 avg=   41.4us void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s1681
+   2.11ms n=    5 avg=  422.9us void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_32x2_nn_align8>(cutlass_80_wmma_tensorop_bf16
+   1.84ms n=   43 avg=   42.9us void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_bf16_s1681
+   1.78ms n=  181 avg=    9.8us void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte
+   1.65ms n=   10 avg=  165.2us void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float
+   1.49ms n=   14 avg=  106.6us void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16,
+   1.40ms n=    4 avg=  349.9us void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<c10::
+   1.14ms n=   13 avg=   87.3us void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+   1.05ms n=    9 avg=  117.2us void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_tn_align1>(cutlass_80_simt_sgemm_64x64_8x5_tn_align1::Params)
+   1.04ms n=    1 avg= 1036.7us ncclDevKernel_AllReduce_Sum_u32_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+   1.02ms n=   13 avg=   78.8us void cutlass::Kernel2<cutlass_80_simt_sgemm_128x64_8x5_nn_align1>(cutlass_80_simt_sgemm_128x64_8x5_nn_align1::Params)
+   0.89ms n=    4 avg=  223.3us void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x256_32x4_nt_align8>(cutlass_80_tensorop_bf16_s168
+   0.87ms n=   13 avg=   67.2us void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+   0.84ms n=    5 avg=  168.6us void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16
+   0.82ms n=  490 avg=    1.7us void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::
+   0.79ms n=    9 avg=   88.0us void cutlass::Kernel2<cutlass_80_simt_sgemm_128x32_8x5_nt_align1>(cutlass_80_simt_sgemm_128x32_8x5_nt_align1::Params)
+   0.79ms n=  128 avg=    6.2us void gemmSN_TN_kernel<float, 128, 16, 2, 4, 8, 9, false, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorSt
+GPU_ANNOTATIONS top:
+ 258.18ms ProfilerStep#3
+  10.69ms all_reduce
+   5.09ms allGatherSingleImpl
+   3.15ms reduceScatterSingleImpl
+   3.07ms allGatherSingleImpl
+   3.06ms reduceScatterSingleImpl
+   2.89ms all_reduce
+   2.88ms reduceScatterSingleImpl
+   2.74ms allGatherSingleImpl
+   2.55ms allGatherSingleImpl
+   2.18ms allGatherSingleImpl
+   2.16ms allGatherSingleImpl
+   2.12ms reduceScatterSingleImpl
+   2.07ms allGatherSingleImpl
+   1.51ms allGatherSingleImpl
+   1.49ms Optimizer.step#AdamW.step
+   1.23ms allGatherSingleImpl
+   1.04ms all_reduce
+   0.77ms allGatherSingleImpl
+   0.70ms reduceScatterSingleImpl
+   0.41ms allGatherSingleImpl
+   0.41ms all_reduce
+   0.41ms Optimizer.step#OptimizersContainer.step
+   0.39ms allGatherSingleImpl
+   0.39ms FSDP::all_gather (layers.2)

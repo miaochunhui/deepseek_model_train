@@ -1,5 +1,5 @@
 # Self-contained reproducible Job: clone torchtitan-npu assets, create the
-# pinned TorchTitan 0.4.0 + torch 2.15.0+cu132 venv, then run 150 steps on 2 GPUs.
+# pinned TorchTitan 0.4.0 + torch 2.15.0+cu132 venv, then run 100 optimized steps (~1 minute) on 2 GPUs.
 # Apply with k8s/deploy.sh (which creates ConfigMap deepseek-train-files first).
 apiVersion: batch/v1
 kind: Job
@@ -36,7 +36,7 @@ spec:
           mountPath: /work
       containers:
       - name: train
-        image: localhost/devbox:cuda13.0.2-rdma-v3-full
+        image: docker.io/library/sfagg-gpu:20261118v6
         imagePullPolicy: Never
         command: ["bash", "-lc"]
         args:
@@ -53,7 +53,7 @@ spec:
           export C4_DATA_FILE=/work/src/tests/assets/c4_test/data.json
           export TOKENIZER_DIR=/work/src/tests/assets/deepseek_v3
           export DUMP_FOLDER=/work/outputs
-          export TRAIN_STEPS=150 LOG_FREQ=1
+          export TRAIN_STEPS=100 LOG_FREQ=1
           export NCCL_P2P_DISABLE=1 HF_DATASETS_OFFLINE=1 HF_HUB_OFFLINE=1
           bash /work/repo/scripts/run_train_2gpu.sh | tee /work/train.log
         env:

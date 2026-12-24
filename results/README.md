@@ -27,5 +27,8 @@ python -m torch.distributed.run --nnodes=1 --nproc_per_node=2 \
 - `structured_logs/`、`tb/`：torchtitan 结构化日志与 TensorBoard 事件文件。
 - `k8s-evidence.txt`：Pod YAML、节点 GPU 可分配量/型号/驱动、GPU 占用计数。
 
+## 优化证据
+性能瓶颈分析、逐步优化对比与优化后运行证据在 `results/optimization/`（`README.md`、`summary.json`、`optimized_100_1min.log`、`optimized_150.log`、`benchmarks.jsonl`、`profile_*.txt`）。
+
 ## 说明
 本次任务按用户要求在 **h3c K8s 集群单节点申请 2 块 GPU** 完成训练。由于该集群节点只有 NVIDIA GPU，而 `torchtitan-npu` 强依赖昇腾 `torch_npu`/CANN 无法在 NVIDIA 上运行，本次采用其锁定的上游 TorchTitan 0.4.0 + 同源 DeepSeek-V4 debugmodel/C4/tokenizer 资产完成 GPU 冒烟；适配细节见仓库根目录 `README.md` 与 `recipes/c4_v4_gpu.py`。

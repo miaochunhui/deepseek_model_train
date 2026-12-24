@@ -1,0 +1,230 @@
+{
+  "comparison": {
+    "baseline_150_steps": {
+      "profile": "deepseek_v4_c4_2gpu (original baseline: reference attention, eager, FSDP2 dp_shard=2, chunked loss, microbatch 8*seq_len, max_docs=64)",
+      "steps": 150,
+      "training_window_s": 60.386,
+      "global_tokens_per_step": 32768,
+      "global_tokens_total": 4915200,
+      "global_tokens_per_s": 81396.4,
+      "steady_step_ms_mean": 370.8,
+      "steady_tps_per_rank_mean": 44100.0,
+      "steady_tflops_mean": 2.75,
+      "steady_mfu_pct_mean": 0.89,
+      "memory_gib": 9.77,
+      "first_loss": 8.05223,
+      "last_loss": 2.39446
+    },
+    "optimized_100_steps_1min": {
+      "profile": "deepseek_v4_c4_2gpu_optimized (fused Triton attention, compiled local regions + MHC + indexer-loss, direct CE, DDP replicate=2, microbatch 32*seq_len, max_docs=128)",
+      "steps": 100,
+      "training_window_s": 61.576,
+      "global_tokens_per_step": 131072,
+      "global_tokens_total": 13107200,
+      "global_tokens_per_s": 212862.2,
+      "steady_step_ms_mean": 490.56,
+      "steady_tps_per_rank_mean": 133948.0,
+      "steady_tflops_mean": 8.31,
+      "steady_mfu_pct_mean": 2.663,
+      "memory_gib": 17.49,
+      "first_loss": 8.08674,
+      "last_loss": 2.4413
+    },
+    "optimized_150_steps": {
+      "steps": 150,
+      "training_window_s": 85.661,
+      "global_tokens_per_step": 131072,
+      "global_tokens_total": 19660800,
+      "global_tokens_per_s": 229518.7,
+      "steady_step_ms_mean": 489.2,
+      "steady_tps_per_rank_mean": 134336.7,
+      "steady_tflops_mean": 8.334,
+      "steady_mfu_pct_mean": 2.671,
+      "memory_gib": 17.49,
+      "first_loss": 8.08674,
+      "last_loss": 2.26689
+    },
+    "speedup": {
+      "steady_tps_ratio": 3.037,
+      "steady_mfu_ratio": 2.992,
+      "memory_per_1k_tokens_ratio": 0.448,
+      "global_tokens_per_s_ratio_1min_window": 2.615,
+      "global_tokens_per_s_ratio_150step_window": 2.82
+    }
+  },
+  "bottleneck_analysis": {
+    "baseline_step_breakdown_ms": {
+      "forward_backward": 341.18,
+      "optim_step": 5.68,
+      "collect_dist_metrics": 8.67,
+      "fetching_batch": 6.42,
+      "preprocess_inputs": 1.85,
+      "step_end": 370.83
+    },
+    "baseline_root_causes": [
+      "Reference Attention Gym gather_attn/lightning_indexer forced by compiler-less image + SM120 outside CuTe SM100/103 path: 9.77GiB memory, ~370ms/step.",
+      "Eager execution with no torch.compile; tiny model means kernel launch/Python overhead dominates (7303 kernels per mb8 step in profiled fused run).",
+      "HcSplitSinkhorn runs 20 Sinkhorn iterations x 8 modules with ~1280 elementwise/reduce ops per forward+backward; SparseIndexerLoss._teacher loops over chunk_size=128 chunks; ChunkedLossWrapper adds extra kernels.",
+      "FSDP2 all-gather/reduce-scatter communication (~52ms NCCL kernel time in profile) and serialized data/tokenization (~6-20ms) reduce efficiency.",
+      "Microbatch 8*seq_len (16,384 tokens/rank) underutilizes GPU and amortizes launch/communication overhead poorly."
+    ],
+    "optimizations_applied": [
+      {
+        "change": "Run in sfagg-gpu:20261118v6 image (gcc/g++/Python headers) + FORCE_REFERENCE_KERNELS=0",
+        "effect": "fused Triton attention; step 370.8 -> 225.6ms, mem 9.77 -> 6.20GiB"
+      },
+      {
+        "change": "LOCAL_COMPILE_REGIONS=loss,fused_binary_activation,fp32_to_bf16_split,gated_rmsnorm,rope,moe_aux_loss",
+        "effect": "compile 6 torch.compile regions"
+      },
+      {
+        "change": "COMPILE_MHC_TARGETS=sinkhorn,pre,post,head",
+        "effect": "fuses Sinkhorn/HC loops; step 353 -> 287ms (with chunk512/sinkhorn-only baseline 353ms)"
+      },
+      {
+        "change": "COMPILE_INDEXER_LOSS=1 + INDEXER_LOSS_CHUNK_SIZE=512",
+        "effect": "compiles indexer-loss teacher/KL; step 287 -> 271.8ms"
+      },
+      {
+        "change": "LOSS_CHUNKED=0",
+        "effect": "direct CE; ~4% step improvement (225.6 -> 215.6ms at mb8)"
+      },
+      {
+        "change": "MICROBATCH_MULT=32 + MAX_NUM_DOCUMENTS=128 + DDP replicate=2",
+        "effect": "amortizes overhead; best steady tps 134.6k (mb32 FSDP) / 137.1k (mb32 DDP), tested; final 100-step run 133.9k"
+      },
+      {
+        "change": "disable logging/TB (test only)",
+        "effect": "~1-3% impact; kept enabled in final runs for observability"
+      }
+    ],
+    "remaining_bottlenecks": [
+      "NCCL kernel time ~50ms per mb16 step (AllReduce/AllGather; P2P disabled due CUMEM hang in this container/driver).",
+      "Attention gather TileLang/Triton kernels ~42ms of GPU kernel time; remaining eager elementwise/copy/reduce and index kernels ~48ms/18ms/5ms in optimized profile.",
+      "CUDA graph capture fails at torch._grouped_mm: CPU tensor copy during capture requires pinned memory.",
+      "Compile warmup ~11s on first step; full-model compile/GraphTrainer not enabled; results are debugmodel smoke only, not production throughput."
+    ]
+  },
+  "variants": [
+    {
+      "variant": "baseline_ref",
+      "steady_step_ms_mean": 375.33,
+      "steady_tps_mean": 43958.7,
+      "steady_tflops_mean": 2.727,
+      "steady_mfu_mean": 0.873,
+      "steady_mem_max_gib": 9.77,
+      "first_loss": 8.05223,
+      "last_loss": 4.12279
+    },
+    {
+      "variant": "fused_triton",
+      "steady_step_ms_mean": 232.67,
+      "steady_tps_mean": 70961.7,
+      "steady_tflops_mean": 4.4,
+      "steady_mfu_mean": 1.41,
+      "steady_mem_max_gib": 6.2,
+      "first_loss": 8.05225,
+      "last_loss": 4.12285
+    },
+    {
+      "variant": "fused_localcompile",
+      "steady_step_ms_mean": 233.0,
+      "steady_tps_mean": 70979.0,
+      "steady_tflops_mean": 4.403,
+      "steady_mfu_mean": 1.413,
+      "steady_mem_max_gib": 5.14,
+      "first_loss": 8.05223,
+      "last_loss": 4.12275
+    },
+    {
+      "variant": "fused_loss_direct",
+      "steady_step_ms_mean": 223.0,
+      "steady_tps_mean": 74384.7,
+      "steady_tflops_mean": 4.617,
+      "steady_mfu_mean": 1.477,
+      "steady_mem_max_gib": 5.14,
+      "first_loss": 8.05223,
+      "last_loss": 4.1228
+    },
+    {
+      "variant": "fused_mb16",
+      "steady_step_ms_mean": 399.33,
+      "steady_tps_mean": 82264.7,
+      "steady_tflops_mean": 5.103,
+      "steady_mfu_mean": 1.637,
+      "steady_mem_max_gib": 10.47,
+      "first_loss": 8.04817,
+      "last_loss": 4.06871
+    },
+    {
+      "variant": "compile_all_regions",
+      "steady_step_ms_mean": 386.0,
+      "steady_tps_mean": 85116.6,
+      "steady_tflops_mean": 5.28,
+      "steady_mfu_mean": 1.693,
+      "steady_mem_max_gib": 10.83,
+      "first_loss": 8.04817,
+      "last_loss": 3.66557
+    },
+    {
+      "variant": "chunk512",
+      "steady_step_ms_mean": 370.6,
+      "steady_tps_mean": 89036.0,
+      "steady_tflops_mean": 5.52,
+      "steady_mfu_mean": 1.772,
+      "steady_mem_max_gib": 10.83,
+      "first_loss": 8.04817,
+      "last_loss": 3.80878
+    },
+    {
+      "variant": "chunk512_cmhc_all",
+      "steady_step_ms_mean": 287.0,
+      "steady_tps_mean": 115140.6,
+      "steady_tflops_mean": 7.142,
+      "steady_mfu_mean": 2.29,
+      "steady_mem_max_gib": 8.84,
+      "first_loss": 8.04815,
+      "last_loss": 3.8088
+    },
+    {
+      "variant": "compile_indexer",
+      "steady_step_ms_mean": 271.8,
+      "steady_tps_mean": 121216.0,
+      "steady_tflops_mean": 7.52,
+      "steady_mfu_mean": 2.41,
+      "steady_mem_max_gib": 8.83,
+      "first_loss": 8.04815,
+      "last_loss": 3.80881
+    },
+    {
+      "variant": "best_mb32_md128",
+      "steady_step_ms_mean": 488.0,
+      "steady_tps_mean": 134585.2,
+      "steady_tflops_mean": 8.35,
+      "steady_mfu_mean": 2.676,
+      "steady_mem_max_gib": 17.5,
+      "first_loss": 8.05025,
+      "last_loss": 3.87128
+    },
+    {
+      "variant": "ddp_best_mb16",
+      "steady_step_ms_mean": 260.6,
+      "steady_tps_mean": 126203.4,
+      "steady_tflops_mean": 7.83,
+      "steady_mfu_mean": 2.51,
+      "steady_mem_max_gib": 8.9,
+      "first_loss": 8.09436,
+      "last_loss": 3.65041
+    },
+    {
+      "variant": "ddp_best_mb32",
+      "steady_step_ms_mean": 479.0,
+      "steady_tps_mean": 137111.6,
+      "steady_tflops_mean": 8.504,
+      "steady_mfu_mean": 2.728,
+      "steady_mem_max_gib": 17.49,
+      "first_loss": 8.08674,
+      "last_loss": 3.7235
+    }
+  ]
+}
