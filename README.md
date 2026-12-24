@@ -1,6 +1,6 @@
 # deepseek_model_train
 
-> 2× GPU / 1 节点 K8s 上使用 **TorchTitan 0.4.0 + DeepSeek-V4 debugmodel + C4 测试数据** 完成的 1 分钟冒烟训练。
+> 单节点 K8s（2×GPU 与 8×GPU）上使用 **TorchTitan 0.4.0 + DeepSeek-V4 debugmodel + C4 测试数据** 完成的 1 分钟冒烟训练与性能分析。
 >
 > - 框架参考：[CANN/torchtitan-npu](https://gitcode.com/cann/torchtitan-npu)（commit `801a830a16f04c6bf3a3569a5aa2f166b4cc6ebd`）
 > - 数据：[tests/assets/c4_test/data.json](https://gitcode.com/cann/torchtitan-npu/blob/master/tests/assets/c4_test/data.json)（2000 条 C4 抽样，`sha256=07a274d2f6c903fd1c491260be302f99383930d31656f50de33ef467af6643b1`）
@@ -9,7 +9,8 @@
 ## 1. 环境与关键说明
 
 - **K8s 集群**：h3c GPU 集群（API `https://192.168.1.189:6443`，4 节点，每节点 8× NVIDIA RTX PRO 4500 Blackwell，32GB 显存/卡，驱动 595.84 / CUDA 13.2）。
-- **本次任务**：在单节点 `h3c0` 上申请 **2 块 GPU**，基线 Pod `tt-npu-explore` 运行 DeepSeek-V4 debugmodel 在 C4 测试集上的训练 **150 steps / 60.386s**（退出码 0）；性能优化见 §2.2（优化 profile 100 步/61.58s，tokens/s 约 ×3.0）。
+- **本次任务**：在单节点 `h3c0` 上先完成 **2 块 GPU** 基线（`tt-npu-explore`，150 steps / 60.386s）与优化（100 步 / 61.58s，tokens/s 约 ×3.0，见 §2.2）；随后在同一类节点申请 **8 块 GPU** 完成单节点 8 卡 1 分钟测试与瓶颈分析（100 步 / 64.479s，稳态全局 1.022M tokens/s，相对 2 卡全局 ×3.82，见 §2.3 与 `results/optimization_8gpu/`）。
+- **硬件对比规格**：h3c 节点为 H3C UniServer R5300 G6，8× NVIDIA RTX PRO 4500 Blackwell（官方 32GB GDDR7 ECC/卡、896 GB/s、200 W；PCIe 5.0 无 NVLink；节点 240 逻辑 CPU / 约 125GiB 内存）；与昇腾 950PR 8 卡目标机（每卡 HBM 128GiB、实测 HBM copy 1292 GB/s、bf16 GEMM 374 TFLOPS、FP8 741 TFLOPS，现有 7 卡开发机无 UB）的并列口径见 `results/optimization_8gpu/README.md` 与网站预训练页。
 - **硬件适配说明**：`torchtitan-npu` 是昇腾 NPU 插件（强依赖 `torch_npu`/CANN，不能在 NVIDIA GPU 上导入执行），而该 K8s 集群只有 NVIDIA GPU。因此本次运行使用 `torchtitan-npu` 在 `requirements.txt` 中锁定的上游 **TorchTitan 0.4.0**，复用其 DeepSeek-V4 debugmodel、上游 `torchtitan_recipes.tests.models.deepseek_v4` 配方结构以及从 `torchtitan-npu` 拉取的 `c4_test` 数据与 DeepSeek-V3 测试 tokenizer，在 CUDA 上执行测试训练。优化器使用通用 AdamW（训练步数/损失可在 `results/` 复核）。
 - **K8s 容器内已处理的适配点**（详见 `recipes/c4_v4_gpu.py` 与 `results/summary.json#notes`）：
   1. `NCCL_P2P_DISABLE=1`：该容器/驱动组合下 NCCL 默认 P2P/CUMEM 通信器初始化会挂起；关闭 P2P 后 2-rank `all_reduce` 正常。
@@ -45,16 +46,33 @@
 
 完整瓶颈分析/排障证据：`results/optimization/README.md`、`summary.json`、`profile_pre_opt_mb8.txt`、`profile_opt_mb16.txt`。优化要点：切 sfagg 编译型镜像使用 Triton fused attention、编译局部区域/MHC/Sinkhorn/indexer-loss、直接 CE、indexer chunk=512、DDP replicate=2、mb32/max_docs=128。
 
+### 2.3 单节点 8×GPU 结果与瓶颈（`deepseek_v4_c4_8gpu_optimized`；`results/optimization_8gpu/`）
+
+| 项 | 2×GPU 优化（100 步） | 8×GPU 最终（100 步） |
+| --- | ---: | ---: |
+| 单步 global tokens | 131,072 | 524,288 |
+| 训练窗口 | 61.576 s | **64.479 s**（含首步约 11.6s 编译） |
+| 窗口 global tokens/s | 212,862 | **813,116（×3.82）** |
+| steady step | 490.56 ms | 514.18 ms |
+| steady tps/rank | 133,948 | 127,797 |
+| steady 全局 tokens/s | 267,896 | **1,022,378（×3.82，scaling 效率 95.5%）** |
+| MFU / 显存 | 2.663% / 17.49 GiB | 2.541% / 17.49 GiB |
+| loss（首→末） | 8.08674 → 2.44130 | 8.0845 → **2.43796** |
+
+8 卡瓶颈（rank0 profile，`profile8_iter4_rank0.txt`）：每步 3,649 个 GPU kernel、总 441.7 ms（step 墙钟 514 ms，约 72 ms 为 CPU 发射/同步间隙）；其中 attention gather/indexer ≈108 ms（gather attention 4 个 kernel ≈84 ms + indexing_backward 16.7 ms）、elementwise ≈99 ms、cutlass GEMM ≈58 ms、NCCL 8 路 allreduce ≈57 ms（`NCCL_P2P_DISABLE=1`，PCIe 无 NVLink）、Triton 编译区域 ≈54 ms、cat/copy ≈36 ms。`fetching_batch` 中位 12.8 ms，非主瓶颈；关闭 TB 无收益；CUDA graph 仍被 `torch._grouped_mm` 的 CPU tensor copy 阻断。8 卡全局相对 2 卡 ×3.82（理想 4× 的 95.5%），单卡吞吐 -4.6%。
+
+DeepSeek GitHub 算子评估（详见 `results/optimization_8gpu/deepseek_kernels/README.md`）：拉取 DeepGEMM/FlashMLA/DeepEP/TileKernels/DeepSelect；**DeepGEMM `nv_dev`（`7292e7b`）新增 SM120 支持**，在 RTX PRO 4500 上 dense BF16 GEMM 1.05–1.16× 于 PyTorch/cuBLAS（8192³ 143.8 TFLOPS），grouped BF16 N=512 1.19×（N=256 持平）；FlashMLA/DeepSelect 仅 SM100/103、DeepEP 需 NVLink，均不适用；TileKernels 经 TileLang 可在 SM120 运行（Sinkhorn fwd 0.034 ms、HcPost fwd+bwd 1.054 vs 1.531 ms、HcPre 自建 autograd 6.185 vs 编译版 5.599 ms），因 forward-only/对齐/依赖与 JIT 冷启动成本本轮未合入训练配方。
+
 ## 3. 目录
 
 - `data/c4_test/data.json`：从 torchtitan-npu 拉取的 2000 条 C4 测试数据（JSONL）。
 - `assets/deepseek_v3/`：从 torchtitan-npu 拉取的 DeepSeek-V3 测试 tokenizer 资产。
-- `recipes/c4_v4_gpu.py`：`deepseek_v4_c4_2gpu`（基线）与 `deepseek_v4_c4_2gpu_optimized`（优化 profile）训练配方（2 卡、DeepSeek-V4 debugmodel、C4 + tokenizer，含 GPU 环境适配与性能开关）。
+- `recipes/c4_v4_gpu.py`：`deepseek_v4_c4_2gpu`（基线）、`deepseek_v4_c4_2gpu_optimized`（2 卡优化）与 `deepseek_v4_c4_8gpu_optimized`（8 卡单节点）训练配方（2 卡、DeepSeek-V4 debugmodel、C4 + tokenizer，含 GPU 环境适配与性能开关）。
 - `scripts/bootstrap_env.sh`：Python 3.12 venv 安装脚本（`torch==2.15.0+cu132`、`torchtitan==0.4.0`、`tokenizers==0.23.2`，兼容 devbox 与 sfagg-gpu 镜像）。
-- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `CONFIG=deepseek_v4_c4_2gpu_optimized`；基线用 `CONFIG=deepseek_v4_c4_2gpu`）。
+- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `CONFIG=deepseek_v4_c4_2gpu_optimized`；基线用 `CONFIG=deepseek_v4_c4_2gpu`）；`scripts/run_train_8gpu.sh`：8 卡单节点启动脚本（默认 `NGPU=8`、`CONFIG=deepseek_v4_c4_8gpu_optimized`、`NCCL_P2P_DISABLE=1`）。
 - `k8s/pod-2gpu.yaml`：基线运行实际申请的 2 GPU Pod 清单；`k8s/pod-2gpu-optimized.yaml`：优化运行使用的 sfagg-gpu 2 GPU Pod 清单。
-- `k8s/job-2gpu-1min.yaml` + `k8s/deploy.sh`：从零创建环境并复现 1 分钟优化训练（100 步）的 K8s Job 清单（`nodeName: h3c0`，2 GPU，48Gi 内存，initContainer 用 devbox 拉取数据，主容器用 sfagg-gpu 编译/训练，ConfigMap 挂载 recipe/脚本）。
-- `results/`：基线运行证据；`results/optimization/`：瓶颈剖析、变体基准与优化运行证据。
+- `k8s/job-2gpu-1min.yaml` + `k8s/deploy.sh`：从零创建环境并复现 2 卡 1 分钟优化训练（100 步）的 K8s Job 清单（`nodeName: h3c0`，2 GPU，48Gi 内存）；`k8s/pod-8gpu-optimized.yaml`、`k8s/job-8gpu-1min.yaml` + `k8s/deploy-8gpu.sh`：8 卡单节点 Pod/Job（8 GPU，32 CPU，64Gi 内存，`deepseek_v4_c4_8gpu_optimized`）。
+- `results/`：基线运行证据；`results/optimization/`：2 卡瓶颈剖析、变体基准与优化运行证据；`results/optimization_8gpu/`：8 卡 1 分钟运行、瓶颈 profile、DeepSeek 算子（DeepGEMM/TileKernels 等）评估与基准。
 
 ## 4. 在本地重新运行（已有 venv/代码环境时）
 
@@ -62,6 +80,8 @@
 bash scripts/bootstrap_env.sh .venv
 PYTHON_BIN="$PWD/.venv/bin/python" TRAIN_STEPS=100 LOG_FREQ=1 \
   bash scripts/run_train_2gpu.sh
+# 单节点 8 卡（需要 8 GPU）：
+# PYTHON_BIN="$PWD/.venv/bin/python" TRAIN_STEPS=100 LOG_FREQ=1 bash scripts/run_train_8gpu.sh
 # 复现旧基线：CONFIG=deepseek_v4_c4_2gpu PYTHON_BIN="$PWD/.venv/bin/python" TRAIN_STEPS=150 bash scripts/run_train_2gpu.sh
 ```
 
@@ -75,6 +95,7 @@ KUBECTL="kubectl --kubeconfig ~/.kube/h3c-gpu-admin.conf" bash k8s/deploy.sh
 
 - 原始训练日志（基线）：`results/final_1min.log`
 - 优化证据：`results/optimization/`（`README.md`、`summary.json`、`benchmarks.jsonl`、`optimized_100_1min.log`、`optimized_150.log`、`profile_*.txt`）
+- 8 卡证据：`results/optimization_8gpu/`（`README.md`、`summary.json`、`gpu8_final_100.log`、`gpu8_benchmarks.jsonl`、`profile8_*.txt`、`structured_logs_rank0.jsonl`、`deepseek_kernels/`）
 - 指标摘要：`results/summary.json`、`results/metrics.csv`
 - 训练配置快照：`results/job_config.json`
 - TensorBoard 事件与结构化日志：`results/tb/`、`results/structured_logs/`

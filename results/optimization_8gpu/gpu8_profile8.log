@@ -1,0 +1,51 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[rank0]:Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+[rank0]:WARNING:absl:Failed to load jax profiler: No module named 'jax'
+[rank0]:[titan] 2026-12-24 14:29:57,297 - __main__ - INFO - torchtitan version: 0.4.0 (0.0.0 means __version__ is not defined correctly).
+[rank0]:[titan] 2026-12-24 14:29:57,316 - torchtitan.observability.structured_logger.jsonl_handler - INFO - Structured logging -> JSONL: /work/bench/out-gpu8_profile8/structured_logs/training.global_rank_0.20261224-142957-WHT94W.jsonl
+[rank0]:[titan] 2026-12-24 14:29:57,719 - torchtitan.distributed.utils - WARNING - TORCH_NCCL_ASYNC_ERROR_HANDLING=1 will be overridden to 3.
+[rank0]:[titan] 2026-12-24 14:29:58,730 - torchtitan.tools.garbage_collector - INFO - [GC] Initial GC collection took 0.00 seconds
+[rank0]:[titan] 2026-12-24 14:29:58,730 - torchtitan.distributed.parallelism_context - INFO - Building device mesh with parallelism: pp=1, dp_replicate=8, dp_shard=1, cp=1, tp=1, ep=1
+[rank0]:[titan] 2026-12-24 14:29:58,866 - torchtitan.distributed.parallelism_context - INFO - Successfully created meshes with active axes: ['loss', 'dp_replicate', 'dp']
+[rank0]:[titan] 2026-12-24 14:29:58,868 - torchtitan.observability.metrics - INFO - CUDA capacity: NVIDIA RTX PRO 4500 Blackwell with 31.37GiB memory
+[rank0]:[titan] 2026-12-24 14:29:58,873 - torchtitan.trainer - INFO - Saved job configs to /work/bench/out-gpu8_profile8/job_config.json
+[rank0]:[titan] 2026-12-24 14:29:58,877 - torchtitan.observability.metrics - INFO - TensorBoard logging enabled. Logs will be saved at /work/bench/out-gpu8_profile8/tb/20261224-1429
+[rank0]:[titan] 2026-12-24 14:29:58,878 - torchtitan.tools.utils - WARNING - Error running lspci: [Errno 2] No such file or directory: 'lspci', fallback to use device_name
+[rank0]:[titan] 2026-12-24 14:29:58,878 - torchtitan.tools.utils - WARNING - Peak flops undefined for: NVIDIA RTX PRO 4500 Blackwell, fallback to A100
+[rank0]:[titan] 2026-12-24 14:29:58,878 - torchtitan.components.tokenizer - INFO - Loading tokenizer from tokenizer.json
+[rank0]:[titan] 2026-12-24 14:29:58,940 - torchtitan.models.base.state_dict_adapter - WARNING - model.safetensors.index.json not found at hf_assets_path: /work/repo/assets/deepseek_v3/model.safetensors.index.json.                     Defaulting to saving a single safetensors file if checkpoint is saved in HF format
+[rank0]:[titan] 2026-12-24 14:29:58,941 - torchtitan.models.common.flops - INFO - Total parameter count: 10,601,565, active parameters: 9,290,845
+[rank0]:[titan] 2026-12-24 14:29:59,201 - torchtitan.distributed.fsdp - INFO - Applied HSDP to the model
+[rank0]:[titan] 2026-12-24 14:29:59,532 - torchtitan.training_engine - INFO - Model DeepSeekV4Model.Config size: 10,601,565 total parameters
+[rank0]:[titan] 2026-12-24 14:29:59,534 - torchtitan.components.optim.optimizer - INFO - Optimizer AdamW (model_part=0): 104 params [.*] {'lr': 0.0008, 'betas': (0.9, 0.95), 'eps': 1e-08, 'weight_decay': 0.1, 'foreach': True, 'fused': False}
+[rank0]:[titan] 2026-12-24 14:29:59,535 - torchtitan.components.optim.lr_scheduler - WARNING - Warmup (2) + decay (3) steps exceed total steps (4). Adjusting decay steps to 2.
+[rank0]:[titan] 2026-12-24 14:29:59,535 - torchtitan.trainer - INFO - Peak FLOPS used for computing MFU: 3.120e+14
+[rank0]:[titan] 2026-12-24 14:29:59,535 - torchtitan.trainer - INFO - CUDA memory usage for model: 0.06GiB(0.18%)
+[rank0]:[titan] 2026-12-24 14:29:59,535 - torchtitan.trainer - INFO - Trainer is initialized with 65536 tokens per DP rank, 524288 tokens per train step, gradient accumulation steps 1, maximum context length 2048, total steps 4 (warmup 2)
+[rank0]:[titan] 2026-12-24 14:29:59,535 - torchtitan.trainer - INFO - Training starts at step 1
+[rank0]:[titan] 2026-12-24 14:29:59,535 - torchtitan.observability.profiler - INFO - Profiling active. Traces will be saved at /work/bench/profile8
+[rank0]:/work/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+[rank0]:  warn_once(FP_FUSION_DEFAULT_WARNING)
+[rank0]:USDT:2026-12-24 14:30:11 6664:6664 SyncActivityProfilerHandler.cpp:39] profiler_start
+[rank0]:[titan] 2026-12-24 14:30:11,011 - torchtitan.observability.metrics - INFO - [31mstep:  1  [32mloss:  8.08450  [38;2;180;60;0mgrad_norm:  4.0741  [38;2;54;234;195mmemory: 17.49GiB(55.74%)  [34mtps: 5,783  [36mtflops: 0.36  [35mmfu: 0.11%[39m
+[rank0]:[titan] 2026-12-24 14:30:11,012 - torchtitan.distributed.utils - INFO - Synchronizing and adjusting timeout for all ProcessGroups to 0:01:40
+[rank0]:USDT:2026-12-24 14:30:11 6664:6664 SyncActivityProfilerHandler.cpp:46] profiler_stop
+[rank0]:[titan] 2026-12-24 14:30:11,564 - torchtitan.observability.metrics - INFO - [31mstep:  2  [32mloss:  6.47714  [38;2;180;60;0mgrad_norm:  4.0527  [38;2;54;234;195mmemory: 17.49GiB(55.75%)  [34mtps: 118,945  [36mtflops: 7.38  [35mmfu: 2.37%[39m
+[rank0]:[titan] 2026-12-24 14:30:11,678 - torchtitan.observability.profiler - INFO - Dumping profiler traces at step 2
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/profiler/profiler.py:482: UserWarning: Warning: Profiler clears events at the end of each cycle. Only events from the current cycle will be reported. To keep events across cycles, set acc_events=True.
+[rank0]:  _warn_once(
+[rank0]:[titan] 2026-12-24 14:30:12,301 - torchtitan.observability.profiler - INFO - Finished dumping profiler traces in 0.62 seconds
+[rank0]:USDT:2026-12-24 14:30:13 6664:6664 SyncActivityProfilerHandler.cpp:39] profiler_start
+[rank0]:[titan] 2026-12-24 14:30:13,019 - torchtitan.observability.metrics - INFO - [31mstep:  3  [32mloss:  4.94974  [38;2;180;60;0mgrad_norm:  4.4101  [38;2;54;234;195mmemory: 17.49GiB(55.75%)  [34mtps: 96,340  [36mtflops: 5.98  [35mmfu: 1.92%[39m
+[rank0]:USDT:2026-12-24 14:30:13 6664:6664 SyncActivityProfilerHandler.cpp:46] profiler_stop
+[rank0]:[titan] 2026-12-24 14:30:13,574 - torchtitan.observability.metrics - INFO - [31mstep:  4  [32mloss:  4.64334  [38;2;180;60;0mgrad_norm:  3.3321  [38;2;54;234;195mmemory: 17.49GiB(55.75%)  [34mtps: 118,531  [36mtflops: 7.35  [35mmfu: 2.36%[39m
+[rank0]:[titan] 2026-12-24 14:30:13,673 - torchtitan.observability.profiler - INFO - Dumping profiler traces at step 4
+[rank0]:[titan] 2026-12-24 14:30:14,287 - torchtitan.observability.profiler - INFO - Finished dumping profiler traces in 0.61 seconds
+[rank0]:USDT:2026-12-24 14:30:14 6664:6664 SyncActivityProfilerHandler.cpp:39] profiler_start
+[rank0]:USDT:2026-12-24 14:30:14 6664:6664 SyncActivityProfilerHandler.cpp:46] profiler_stop
+[rank0]:[titan] 2026-12-24 14:30:14,327 - torchtitan.trainer - INFO - Sleeping 2 seconds for other ranks to complete
+[rank0]:[titan] 2026-12-24 14:30:16,327 - torchtitan.trainer - INFO - Training completed
+[rank0]:[titan] 2026-12-24 14:30:17,143 - __main__ - INFO - Process group destroyed

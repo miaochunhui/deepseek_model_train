@@ -1,0 +1,288 @@
+{
+  "environment": {
+    "cluster": "h3c K8s",
+    "node": "h3c0",
+    "pod": "gpu-batch/deepseek-perf-8gpu",
+    "image": "docker.io/library/sfagg-gpu:20261118v6",
+    "gpus": "8x NVIDIA RTX PRO 4500 Blackwell (sm_120, 32623 MiB/card; official 32 GB GDDR7 ECC, 896 GB/s, 200 W)",
+    "interconnect": "PCIe 5.0 x16 PXB/PIX, no NVLink; 8 GPUs on NUMA 0; NCCL_P2P_DISABLE=1 required (default P2P/CUMEM init hangs)",
+    "host": "H3C UniServer R5300 G6; 240 logical CPUs; ~125 GiB RAM",
+    "software": "driver 595.84 / CUDA 13.2 / torch 2.15.0+cu132 / TorchTitan 0.4.0 / torchdistributed 8 ranks"
+  },
+  "eight_gpu_final": {
+    "config": "deepseek_v4_c4_8gpu_optimized (DDP replicate=8, dp_shard=1, ep=1; mb32*seq2048 = 524,288 global tokens/step; 65,536 tokens/rank/step; max_docs=128; Triton fused attention; 6 local compile regions; compiled MHC/Sinkhorn + indexer-loss; direct CE; indexer chunk=512; prefetch microbatches=8; read threads=32; NCCL_PROTO=Simple)",
+    "steps": 100,
+    "training_window_s": 64.479,
+    "start_time": "2026-12-24 15:19:53.550 +0800",
+    "end_time": "2026-12-24 15:20:58.029 +0800",
+    "first_step_compile_s": 11.6,
+    "global_tokens_per_step": 524288,
+    "global_tokens_total": 52428800,
+    "global_tokens_per_s_window": 813116.0,
+    "steady_step_ms_mean": 514.18,
+    "steady_step_ms_median": 513.0,
+    "steady_step_ms_min": 485.0,
+    "steady_step_ms_max": 563.0,
+    "steady_tps_per_rank_mean": 127797.2,
+    "steady_global_tps_mean": 1022377.6,
+    "steady_tflops_mean": 7.929,
+    "steady_mfu_pct_mean": 2.541,
+    "memory_gib": 17.49,
+    "first_loss": 8.0845,
+    "last_loss": 2.43796,
+    "exit_code": 0
+  },
+  "comparison_vs_2gpu_optimized": {
+    "two_gpu": {
+      "config": "deepseek_v4_c4_2gpu_optimized",
+      "steps": 100,
+      "training_window_s": 61.576,
+      "global_tokens_per_step": 131072,
+      "global_tokens_total": 13107200,
+      "global_tokens_per_s_window": 212862.2,
+      "steady_step_ms_mean": 490.56,
+      "steady_tps_per_rank_mean": 133948.0,
+      "steady_global_tps_mean": 267896.0,
+      "steady_tflops_mean": 8.31,
+      "steady_mfu_pct_mean": 2.663,
+      "memory_gib": 17.49
+    },
+    "eight_gpu": {
+      "steps": 100,
+      "training_window_s": 64.479,
+      "global_tokens_per_step": 524288,
+      "global_tokens_total": 52428800,
+      "global_tokens_per_s_window": 813116.0,
+      "steady_step_ms_mean": 514.18,
+      "steady_tps_per_rank_mean": 127797.2,
+      "steady_global_tps_mean": 1022377.6,
+      "steady_tflops_mean": 7.929,
+      "steady_mfu_pct_mean": 2.541,
+      "memory_gib": 17.49
+    },
+    "ratios": {
+      "steady_global_tps_8gpu_vs_2gpu": 3.816,
+      "window_global_tps_8gpu_vs_2gpu": 3.82,
+      "ideal_4x_gpu_scaling_efficiency": 0.955,
+      "per_rank_tps_8gpu_vs_2gpu": 0.954,
+      "steady_step_ms_8gpu_vs_2gpu": 1.048,
+      "tokens_per_step_8gpu_vs_2gpu": 4.0
+    }
+  },
+  "bottlenecks": {
+    "structured_log_steady_ms": {
+      "fetching_batch_mean": 16.59,
+      "fetching_batch_median": 12.8,
+      "preprocess_inputs": 2.26,
+      "forward_backward": 395.48,
+      "optim_step": 5.8,
+      "collect_dist_metrics": 44.57,
+      "step_end": 514.05
+    },
+    "profile_rank0_iteration4": {
+      "gpu_kernel_total_ms": 441.73,
+      "gpu_kernel_count": 3649,
+      "groups_ms": {
+        "aten_index": 108.08,
+        "aten_elementwise": 99.48,
+        "cutlass": 58.44,
+        "nccl": 57.38,
+        "triton": 53.57,
+        "aten_copy": 36.01,
+        "aten_reduce": 10.57,
+        "other": 8.66,
+        "gemm": 7.76,
+        "softmax": 1.79
+      },
+      "top_kernels_ms": {
+        "nccl AllReduce_Sum_f32_RING_LL (11 calls)": 57.31,
+        "CatArrayBatchedCopy (18 calls)": 33.56,
+        "_gather_attn_bwd_dq (4)": 25.45,
+        "_gather_attn_fwd_tma (4)": 24.96,
+        "_gather_attn_bwd_dsparse_kv (2)": 20.45,
+        "indexing_backward (9)": 16.71,
+        "_gather_attn_bwd_dlocal_kv_tma (4)": 13.56
+      },
+      "notes": "Attention gather/index kernels ~108ms (24%), elementwise ~99ms (22%), cutlass GEMMs ~58ms (13%), NCCL ~57ms (13%), Triton compiled regions ~54ms (12%), cat/copy ~36ms (8%). Step wall ~514ms vs GPU kernel sum ~442ms -> ~72ms gaps/CPU/sync; 3649 kernel launches/step; CUDA graph blocked by torch._grouped_mm CPU tensor copy."
+    },
+    "rank_balance": "All 8 ranks steady medians: forward_backward 387.7-395.1ms, collect_dist_metrics 41.0-47.0ms, step 510.2-510.3ms; no single slow rank; collect_dist_metrics includes scalar collective/sync wait (~40-45ms).",
+    "hardware_limits": [
+      "8x RTX PRO 4500 Blackwell on PCIe PXB/PIX with no NVLink; NCCL P2P/CUMEM hangs in this container/driver, forcing NCCL_P2P_DISABLE=1 and slow 8-rank SHM allreduce (~2.6 GB/s at 42MB standalone).",
+      "200 W/card power cap and 896 GB/s GDDR7 bandwidth; debugmodel (4 layers, dim=256) has small per-GEMM K/N so much time is kernel launch/attention-gather/elementwise overhead."
+    ]
+  },
+  "tuning_experiments": {
+    "gpu8_ddp_mb32_8steps": {
+      "steady_step_ms": 531.8,
+      "tps_per_rank": 123653.4,
+      "mfu_pct": 2.46
+    },
+    "g8_base20": {
+      "steady_step_ms": 518.41,
+      "tps_per_rank": 126824.0
+    },
+    "g8_pf8": {
+      "steady_step_ms": 514.59,
+      "tps_per_rank": 127762.5
+    },
+    "g8_pf8_t32": {
+      "steady_step_ms": 512.59,
+      "tps_per_rank": 128204.1
+    },
+    "g8_notb": {
+      "steady_step_ms": 520.65,
+      "tps_per_rank": 126146.2
+    },
+    "g8_simple": {
+      "steady_step_ms": 521.4,
+      "tps_per_rank": 126057.2
+    },
+    "g8_tree_simple": {
+      "steady_step_ms": 523.2,
+      "tps_per_rank": 125598.2
+    },
+    "g8_ring_ll": {
+      "steady_step_ms": 537.6,
+      "tps_per_rank": 122314.0
+    },
+    "g8_combo20": {
+      "steady_step_ms": 511.94,
+      "tps_per_rank": 128355.9
+    },
+    "gpu8_100_1min_baseline_cfg": {
+      "steady_step_ms": 514.24,
+      "tps_per_rank": 127767.7,
+      "mfu_pct": 2.54
+    },
+    "gpu8_final_100_tuned_cfg": {
+      "steady_step_ms": 514.18,
+      "tps_per_rank": 127797.2,
+      "mfu_pct": 2.541
+    },
+    "conclusion": "Prefetch=8 / read threads=32 cut fetching_batch median 12.8ms and mean 18.35->16.59ms, but step time is GPU-bound and 100-step difference is within noise (514.24 vs 514.18ms). NCCL_PROTO=Simple/Tree are similar to auto ~512-523ms; forcing LL is worse (~538ms). Disabling TensorBoard no gain. No measured end-to-end tuning win beyond proper 8-GPU DDP scaling."
+  },
+  "deepseek_kernels": {
+    "repos_inspected": {
+      "DeepGEMM": {
+        "main_commit": "09e7d8e7edfb12b84042526bff814844b2c1dbbf",
+        "nv_dev_commit": "7292e7b",
+        "sm120_support": "nv_dev only (compute_120f/sm_120f): dense/grouped BF16/FP8/FP4 GEMM, einsum, HC prenorm, dense/paged/sparse MQA; no SM120 Mega MoE/Gate/mHC; main supports SM90/SM100 only"
+      },
+      "FlashMLA": {
+        "commit": "98cea92",
+        "sm120_support": "no; setup.py CUDA_ARCHS=sm_100a/sm_103a"
+      },
+      "DeepEP": {
+        "sm120_support": "requires NVLink + CUDA 13.1+ + NCCL 2.32.3; node has no NVLink and NCCL 2.30.7"
+      },
+      "TileKernels": {
+        "commit": "370fc7f",
+        "pypi": "2.2.0",
+        "sm120_support": "official SM90/SM100/CUDA13.1+; TileLang 0.1.16 kernels compiled and ran on SM120 in this container"
+      },
+      "DeepSelect": {
+        "sm120_support": "no; sm100/sm103 only"
+      }
+    },
+    "deepgemm_rtx_pro_4500_bench": {
+      "dense_bf16": [
+        {
+          "shape_M_N_K": [
+            65536,
+            256,
+            256
+          ],
+          "dg_ms": 0.065,
+          "dg_tflops": 132.2,
+          "torch_ms": 0.075,
+          "torch_tflops": 114.1,
+          "speedup": 1.16
+        },
+        {
+          "shape_M_N_K": [
+            65536,
+            512,
+            256
+          ],
+          "dg_ms": 0.141,
+          "dg_tflops": 121.9,
+          "torch_ms": 0.151,
+          "torch_tflops": 113.8,
+          "speedup": 1.07
+        },
+        {
+          "shape_M_N_K": [
+            65536,
+            4096,
+            128
+          ],
+          "dg_ms": 0.751,
+          "dg_tflops": 91.5,
+          "torch_ms": 0.825,
+          "torch_tflops": 83.3,
+          "speedup": 1.1
+        },
+        {
+          "shape_M_N_K": [
+            65536,
+            256,
+            2048
+          ],
+          "dg_ms": 0.527,
+          "dg_tflops": 130.3,
+          "torch_ms": 0.585,
+          "torch_tflops": 117.5,
+          "speedup": 1.11
+        },
+        {
+          "shape_M_N_K": [
+            8192,
+            8192,
+            8192
+          ],
+          "dg_ms": 7.644,
+          "dg_tflops": 143.8,
+          "torch_ms": 8.047,
+          "torch_tflops": 136.6,
+          "speedup": 1.05
+        }
+      ],
+      "grouped_bf16_groups4_R196608_K256": [
+        {
+          "N": 512,
+          "dg_ms": 0.442,
+          "dg_tflops": 116.7,
+          "torch_grouped_mm_ms": 0.528,
+          "torch_tflops": 97.7,
+          "speedup": 1.19
+        },
+        {
+          "N": 256,
+          "dg_ms": 0.273,
+          "dg_tflops": 94.2,
+          "torch_grouped_mm_ms": 0.271,
+          "torch_tflops": 95.0,
+          "speedup": 0.99
+        }
+      ],
+      "integration_notes": "DeepGEMM is forward-only and grouped contiguous layout requires 32/64/128-aligned per-expert segments; TorchTitan tokens are unpadded with dynamic counts. Potential GEMM saving is ~5-10% of cutlass kernel time (58ms/step) i.e. low single-digit ms; not integrated in this pass."
+    },
+    "tilekernels_mhc_bench": {
+      "T": 65536,
+      "mhc": 4,
+      "dim": 256,
+      "dtype": "bf16",
+      "sinkhorn_fwd_ms": 0.034,
+      "pre_split_mixes_plus_sinkhorn_fwd_ms": 0.077,
+      "hcpre_fwd_ms_tk": 0.694,
+      "hcpre_fwd_ms_torch_ref": 3.827,
+      "hcpre_fwd_bwd_ms_tk_custom_autograd": 6.185,
+      "hcpre_fwd_bwd_ms_torch_compiled": 5.599,
+      "hcpost_fwd_bwd_ms_tk": 1.054,
+      "hcpost_fwd_bwd_ms_torch_compiled": 1.531,
+      "gradient_accuracy": "HcPre custom autograd dx relative mean diff 1.25e-3 (bf16 rounding), dfn 9.6e-5, dscale 1.8e-4, dbase 1.2e-4; HcPost grads within bf16 rounding.",
+      "integration_notes": "TileKernels mHC kernels compile/run on SM120 via TileLang. Full HcPre custom autograd is slightly slower than TorchTitan compiled HcPre (backward dominated by fp32 prenorm gradient casts/matmuls), and HcPost saves ~0.48ms/call (~0.7% of step) but requires extra tilelang/tile-kernels dependency and cold JIT compile; not integrated."
+    }
+  },
+  "cold_start_note": "First-ever 8-GPU run (8 steps) with empty Triton/Inductor caches took ~184s for step 1 compile on 8 concurrent ranks; with warm shared caches (final 100-step run) first step compile is ~11.6s. Results are debugmodel smoke-scale, not production model throughput."
+}

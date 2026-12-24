@@ -1,0 +1,21 @@
+=== DeepGEMM nv_dev SM120 BF16 benchmark on 1x RTX PRO 4500 Blackwell (pod deepseek-perf-8gpu)
+=== dense BF16 GEMM (NT: A[M,K] @ B[N,K].T -> D[M,N])
+M=65536 N=256 K=256: dg=0.065ms (132.2 TF) torch=0.075ms (114.1 TF) speedup=1.16x maxdiff=0.25
+M=65536 N=512 K=256: dg=0.141ms (121.9 TF) torch=0.151ms (113.8 TF) speedup=1.07x maxdiff=0.25
+M=65536 N=4096 K=128: dg=0.751ms (91.5 TF) torch=0.825ms (83.3 TF) speedup=1.10x maxdiff=0.224
+M=65536 N=256 K=2048: dg=0.527ms (130.3 TF) torch=0.585ms (117.5 TF) speedup=1.11x maxdiff=0.5
+M=8192 N=8192 K=8192: dg=7.644ms (143.8 TF) torch=8.047ms (136.6 TF) speedup=1.05x maxdiff=1
+=== grouped BF16 GEMM (groups=4, R=196608, K=256)
+grouped N=512 K=256: dg=0.442ms (116.7 TF) torch._grouped_mm=0.528ms (97.7 TF) speedup=1.19x maxdiff=0.249
+grouped N=256 K=256: dg=0.273ms (94.2 TF) torch._grouped_mm=0.271ms (95.0 TF) speedup=0.99x maxdiff=0.25
+
+=== TileKernels 2.2.0 mHC kernels on RTX PRO 4500 (T=65536, mhc=4, dim=256, bf16)
+Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+/work/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+ref HcPre fwd+bwd ms 13.29
+refcompiled HcPre fwd+bwd ms 5.6
+TK HcPre fwd+bwd ms 6.189
+ref HcPost fwd+bwd ms 16.079
+refcompiled HcPost fwd+bwd ms 1.53
+TK HcPost fwd+bwd ms 1.05

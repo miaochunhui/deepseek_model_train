@@ -63,6 +63,14 @@ def _c4_test_dataset(data_file: str) -> SingleDatasetConfig:
     )
 
 
+def _grain_read_options():
+    import grain
+
+    return grain.ReadOptions(
+        num_threads=int(os.environ.get("READ_NUM_THREADS", "16")),
+    )
+
+
 def _force_reference_attn_kernels() -> None:
     """Use Attention Gym's eager reference kernels for compiler-less images.
 
@@ -144,6 +152,7 @@ def deepseek_v4_c4_2gpu() -> Trainer.Config:
       ADAMW_FOREACH (default 1), ENABLE_TENSORBOARD (default 1),
       ENABLE_STRUCTURED_LOGGING (default 1), FSDP_RESHARD (default always),
       DP_REPLICATE_DEGREE (default 1),
+      NUM_PREFETCH_MICROBATCHES (default 2), READ_NUM_THREADS (default 16),
       FORCE_REFERENCE_KERNELS (default 1), PATCH_DTENSOR_INIT (default 1).
     """
     steps = int(os.environ.get("TRAIN_STEPS", "20"))
@@ -251,6 +260,10 @@ def deepseek_v4_c4_2gpu() -> Trainer.Config:
             ),
             # Fixed document capacity keeps the packed offsets sync-free.
             max_num_documents=max_num_documents,
+            num_prefetch_microbatches=int(
+                os.environ.get("NUM_PREFETCH_MICROBATCHES", "2")
+            ),
+            read_options=_grain_read_options(),
         ),
         optim=Optim.Config(
             optimizer=OptimizersContainer.Config(
@@ -329,6 +342,40 @@ def deepseek_v4_c4_2gpu_optimized() -> Trainer.Config:
         for key, value in defaults.items():
             os.environ.setdefault(key, value)
         return deepseek_v4_c4_2gpu()
+    finally:
+        for key, old in previous.items():
+            if old is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = old
+
+
+def deepseek_v4_c4_8gpu_optimized() -> Trainer.Config:
+    """Optimized 8x GPU DDP profile on one h3c node (RTX PRO 4500 Blackwell).
+
+    Builds on ``deepseek_v4_c4_2gpu_optimized`` with:
+      - DDP replicate=8 (dp_shard=1), one node / 8 GPUs, 524,288 tokens/step
+      - larger Grain prefetch queue and reader thread pool for 8 concurrent ranks
+      - NCCL_PROTO=Simple for the 8-rank PCIe-only (P2P disabled) all-reduce
+    Measured on h3c0 (8× RTX PRO 4500 Blackwell, warm compile cache):
+      100 steps in 64.479s, steady 514.18 ms/step, 127,797 tps/rank,
+      1,022,378 global tokens/s, MFU 2.541%, 17.49 GiB/GPU.
+    """
+    defaults = {
+        "TRAIN_STEPS": "100",
+        "DP_REPLICATE_DEGREE": "8",
+        "DP_SHARD_DEGREE": "1",
+        "NUM_PREFETCH_MICROBATCHES": "8",
+        "READ_NUM_THREADS": "32",
+    }
+    # NCCL reads this environment at process-group initialization time, after the
+    # config is built; keep it set for the rest of the process.
+    os.environ.setdefault("NCCL_PROTO", "Simple")
+    previous = {key: os.environ.get(key) for key in defaults}
+    try:
+        for key, value in defaults.items():
+            os.environ.setdefault(key, value)
+        return deepseek_v4_c4_2gpu_optimized()
     finally:
         for key, old in previous.items():
             if old is None:
