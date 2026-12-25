@@ -33,5 +33,8 @@ python -m torch.distributed.run --nnodes=1 --nproc_per_node=2 \
 ## 8 卡单节点证据
 `results/optimization_8gpu/`：`README.md`、`summary.json`、`gpu8_final_100.log`、`gpu8_benchmarks.jsonl`、`profile8_iter4_rank0.txt`、`structured_logs_rank0.jsonl`，以及 DeepSeek 开源算子（DeepGEMM SM120 / TileKernels mHC 等）评估 `deepseek_kernels/`。
 
+## V4.1-Flash 100M 裁剪测试
+`results/optimization_v41f_100m/`：最新 DeepSeek-V4.1-Flash 架构 100M 裁剪模型（99,867,024 参数）在 h3c0 8×GPU 的 1 分钟测试（40 步 / 60.811s / loss 10.85378→2.94712 / 9.93GiB/GPU），含 `README.md`、`summary.json`、`metrics.csv`、原始日志、`job_config.json` 与官方 config 参照。
+
 ## 说明
 本次任务按用户要求在 **h3c K8s 集群单节点申请 2 块 GPU** 完成训练。由于该集群节点只有 NVIDIA GPU，而 `torchtitan-npu` 强依赖昇腾 `torch_npu`/CANN 无法在 NVIDIA 上运行，本次采用其锁定的上游 TorchTitan 0.4.0 + 同源 DeepSeek-V4 debugmodel/C4/tokenizer 资产完成 GPU 冒烟；适配细节见仓库根目录 `README.md` 与 `recipes/c4_v4_gpu.py`。

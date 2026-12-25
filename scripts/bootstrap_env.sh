@@ -24,5 +24,5 @@ fi
   "torch==2.15.0+cu132"
 "$VENV_DIR/bin/python" -m pip install --no-cache-dir \
   --index-url "$PIP_INDEX_URL" \
-  "torchtitan==0.4.0" "tokenizers==0.23.2"
+  "torchtitan==0.4.0" "tokenizers==0.23.2" "tyro>=1.0.5"
 "$VENV_DIR/bin/python" -m pip check

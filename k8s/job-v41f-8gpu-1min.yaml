@@ -1,0 +1,106 @@
+# Reproducible Job: clone torchtitan-npu (V4.1 model code), patch it for CUDA,
+# install the pinned TorchTitan 0.4.0 + torch 2.15.0+cu132 venv, then run the
+# pruned 100M DeepSeek-V4.1-Flash model for 40 steps (~1 minute) on 8 GPUs.
+# Apply with k8s/deploy-v41f.sh (creates ConfigMap deepseek-v41f-files first).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: deepseek-v41f-100m-8gpu-1min
+  namespace: gpu-batch
+  labels:
+    app: deepseek-v41f-100m-8gpu-1min
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: deepseek-v41f-100m-8gpu-1min
+    spec:
+      nodeName: h3c0
+      restartPolicy: Never
+      initContainers:
+      - name: fetch-torchtitan-npu
+        image: localhost/devbox:cuda13.0.2-rdma-v3-full
+        imagePullPolicy: Never
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          git clone --depth 1 https://gitcode.com/cann/torchtitan-npu.git /work/src
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: work
+          mountPath: /work
+      containers:
+      - name: train
+        image: docker.io/library/sfagg-gpu:20261118v6
+        imagePullPolicy: Never
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          mkdir -p /work/repo/recipes /work/repo/scripts /work/repo/data/c4_test /work/repo/assets/deepseek_v3 /work/outputs
+          cp /work/files/c4_v41_gpu.py /work/repo/recipes/c4_v41_gpu.py
+          cp /work/files/__init__.py /work/repo/recipes/__init__.py
+          cp /work/files/c4_test_data.json /work/repo/data/c4_test/data.json
+          cp /work/files/tokenizer.json /work/repo/assets/deepseek_v3/tokenizer.json
+          cp /work/files/tokenizer_config.json /work/repo/assets/deepseek_v3/tokenizer_config.json
+          cp /work/files/run_train_v41_8gpu.sh /work/repo/scripts/run_train_v41_8gpu.sh
+          cp /work/files/bootstrap_env.sh /work/repo/scripts/bootstrap_env.sh
+          cp /work/files/patch_v41_cuda_runtime.py /work/repo/scripts/patch_v41_cuda_runtime.py
+          chmod +x /work/repo/scripts/*.sh /work/repo/scripts/patch_v41_cuda_runtime.py
+          cp -a /work/src /work/torchtitan-npu
+          python3 /work/repo/scripts/patch_v41_cuda_runtime.py /work/torchtitan-npu
+          bash /work/repo/scripts/bootstrap_env.sh /work/venv
+          export PYTHON_BIN=/work/venv/bin/python
+          export TORCHTITAN_NPU_ROOT=/work/torchtitan-npu
+          export NGPU=8 SEQ_LEN=2048 MICROBATCH_MULT=1 TRAIN_STEPS=40 LOG_FREQ=1
+          export DP_REPLICATE_DEGREE=8 DP_SHARD_DEGREE=1 EP_DEGREE=1
+          export DUMP_FOLDER=/work/outputs
+          bash /work/repo/scripts/run_train_v41_8gpu.sh | tee /work/train.log
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits:
+            nvidia.com/gpu: "8"
+            cpu: "32"
+            memory: 64Gi
+          requests:
+            nvidia.com/gpu: "8"
+            cpu: "32"
+            memory: 64Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: work
+          mountPath: /work
+        - name: files
+          mountPath: /work/files
+          readOnly: true
+        - name: dshm
+          mountPath: /dev/shm
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1002
+        runAsGroup: 1002
+        fsGroup: 1002
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name: work
+        emptyDir:
+          sizeLimit: 100Gi
+      - name: files
+        configMap:
+          name: deepseek-v41f-files
+      - name: dshm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 4Gi
