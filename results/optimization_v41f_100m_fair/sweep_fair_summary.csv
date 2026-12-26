@@ -1,0 +1,9 @@
+case,note,tokens_per_rank_step,steady_step_ms_median,steady_tps_per_rank,steady_tflops_per_rank,pct_rtx143p8,memory_gib,steps
+fair_base_ref_mb1_40,"baseline: reference attn, no compile, MB=1",2048,1201.46,1704.6,0.453,0.32,9.93,40
+fair_opt_compile_mb1_56,"full compile+fused+bf16, MB=1 (strict same batch)",2048,669.48,3059.1,0.813,0.57,4.22,56
+fair_opt_compile_mb4_48,"full compile+fused+bf16, MB=4 (hardware batch)",8192,799.55,10245.8,2.723,1.89,12.81,48
+fair_opt_fused_mb1_s10,"fused attn + bf16 reduce only, MB=1",2048,1058.48,1934.8,0.514,0.36,6.40,10
+fair_opt_mb2_s10,"full compile+fused+bf16, MB=2",4096,674.73,6070.6,1.613,1.12,6.64,10
+fair_opt_mb6_s3,full compile MB=6 (pathological slow),12288,6896.82,1781.7,0.473,0.33,22.14,3
+fair_opt_mb8_s3,full compile MB=8 OOM at step2 (step1 peak 30.38 GiB),16384,,,,,,1
+fair_opt_cg_mb4,COMPILE_MODE=reduce-overhead CUDA graphs failed: HcPre/HcPost outputs overwritten across 80 calls/step,8192,,,,,,0

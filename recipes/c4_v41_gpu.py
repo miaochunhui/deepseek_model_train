@@ -84,6 +84,21 @@ from torchtitan_npu.models.deepseek_v4_1.flavors import (  # noqa: E402
 _HCPOST_COMPILED = None
 
 
+def _compile_extra_kwargs() -> dict:
+    mode = os.environ.get("COMPILE_MODE")
+    if mode:
+        try:
+            import torch._inductor.config as inductor_config
+
+            inductor_config.triton.cudagraph_trees_generation_cloning = (
+                os.environ.get("COMPILE_CUDAGRAPH_CLONING", "user_visible")
+            )
+        except Exception:
+            pass
+        return {"mode": mode}
+    return {}
+
+
 def _hcpost_forward_functional(y, residual, post, comb):
     out = post.unsqueeze(-1) * y.unsqueeze(-2) + torch.sum(
         comb.unsqueeze(-1) * residual.unsqueeze(-2), dim=-3
@@ -96,7 +111,7 @@ def _install_functional_hcpost() -> None:
     from torchtitan_npu.models.deepseek_v4_1 import mhc as v41_mhc
 
     if _HCPOST_COMPILED is None:
-        _HCPOST_COMPILED = torch.compile(_hcpost_forward_functional, fullgraph=True)
+        _HCPOST_COMPILED = torch.compile(_hcpost_forward_functional, fullgraph=True, **_compile_extra_kwargs())
     if not getattr(v41_mhc.HcPost, "_functional_compiled", False):
         def _forward(self, y, residual, post, comb):
             return _HCPOST_COMPILED(y, residual, post, comb)
@@ -144,7 +159,7 @@ def _install_functional_hcpre() -> None:
     from torchtitan_npu.models.deepseek_v4_1 import mhc as v41_mhc
 
     if _HCPRE_COMPILED is None:
-        _HCPRE_COMPILED = torch.compile(_hcpre_forward_functional, fullgraph=True)
+        _HCPRE_COMPILED = torch.compile(_hcpre_forward_functional, fullgraph=True, **_compile_extra_kwargs())
     if not getattr(v41_mhc.HcPre, "_functional_compiled", False):
         def _forward(self, x, pre_mix):
             return _HCPRE_COMPILED(
@@ -447,10 +462,15 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
                 ]
             ),
             lr_scheduler=LRSchedulersContainer.Config(
-                warmup_steps=2,
-                decay_ratio=0.8,
-                decay_type="linear",
-                min_lr_factor=0.0,
+                warmup_steps=int(os.environ.get("LR_WARMUP_STEPS", "2")),
+                decay_ratio=float(os.environ.get("LR_DECAY_RATIO", "0.8")),
+                decay_type=os.environ.get("LR_DECAY_TYPE", "linear"),
+                min_lr_factor=float(os.environ.get("LR_MIN_LR_FACTOR", "0.0")),
+                total_steps=(
+                    int(os.environ["LR_TOTAL_STEPS"])
+                    if os.environ.get("LR_TOTAL_STEPS")
+                    else None
+                ),
             ),
         ),
         training=TrainingConfig(**training_kwargs),

@@ -54,7 +54,10 @@ def patch(root_dir: pathlib.Path) -> None:
     if att.exists():
         text = att.read_text()
         old = '            impl="reference",'
-        new = '            impl="fused" if q.device.type == "cuda" else "reference",'
+        new = (
+            '            impl=(__import__("os").environ.get("V41_ATTN_IMPL") '
+            'or ("fused" if q.device.type == "cuda" else "reference")),'
+        )
         if old in text:
             att.write_text(text.replace(old, new, 1))
     print(f"patched CUDA shim: {root}")
