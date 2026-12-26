@@ -4,13 +4,20 @@
 
 Uses the torchtitan-npu DeepSeek-V4.1 model implementation on a CUDA runtime
 through a small compatibility shim (see scripts/patch_v41_cuda_runtime.py).
-The model keeps the V4.1-Flash 40-layer KV/indexer reuse topology and CSA2 /
-mHC / hierarchical indexer structure, while pruning dimensions, experts and
-vocab to 99,867,024 parameters (vision=False, engram disabled).
+The default `base40_v32k` variant keeps the V4.1-Flash 40-layer KV/indexer
+reuse topology and CSA2 / mHC / hierarchical indexer structure, while pruning
+dimensions, experts and vocab to 99,867,024 parameters (vision=False, engram
+disabled). `V41_VARIANT` selects structural candidates explored for the
+~100M hardware-limit tuning (e.g. `wide4_topk6` = 98.13M total / 75.06M
+active, `wide4_topk8` = 98.13M / 93.94M active; see
+results/optimization_v41f_100m_opt/README.md).
 
-Measured on h3c0 (8× RTX PRO 4500 Blackwell, DDP replicate=8, seq_len=2048):
-  40 steps = 60.811s window, 16,384 global tokens/step, loss 10.85378 -> 2.94712,
-  steady mean 1,734.8 tps/rank (late ~1,798, global ~13.9k tokens/s), 9.93 GiB/GPU.
+Runtime optimization switches (fused Triton attention is applied by
+scripts/patch_v41_cuda_runtime.py on CUDA): COMPILE_HCPRE, COMPILE_HCPOST,
+COMPILE_ATTN, COMPILE_INDEXER_LOSS + INDEXER_LOSS_CHUNK_SIZE,
+LOCAL_COMPILE_REGIONS, MIXED_PRECISION_REDUCE, MICROBATCH_MULT, LOG_FREQ,
+and model.block_compile via BLOCK_COMPILE (inductor, >300s compile on the
+wide 4-layer model; not used by the final recipe).
 
 Environment overrides follow the c4_v4_gpu.py conventions.
 """
@@ -19,6 +26,9 @@ from __future__ import annotations
 
 import os
 import sys
+
+import torch
+import torch.nn.functional as F
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _NPU_ROOT = os.environ.get("TORCHTITAN_NPU_ROOT", "/work/torchtitan-npu")
@@ -71,36 +81,138 @@ from torchtitan_npu.models.deepseek_v4_1.flavors import (  # noqa: E402
     build_model_config,
 )
 
+_HCPOST_COMPILED = None
+
+
+def _hcpost_forward_functional(y, residual, post, comb):
+    out = post.unsqueeze(-1) * y.unsqueeze(-2) + torch.sum(
+        comb.unsqueeze(-1) * residual.unsqueeze(-2), dim=-3
+    )
+    return out.type_as(y)
+
+
+def _install_functional_hcpost() -> None:
+    global _HCPOST_COMPILED
+    from torchtitan_npu.models.deepseek_v4_1 import mhc as v41_mhc
+
+    if _HCPOST_COMPILED is None:
+        _HCPOST_COMPILED = torch.compile(_hcpost_forward_functional, fullgraph=True)
+    if not getattr(v41_mhc.HcPost, "_functional_compiled", False):
+        def _forward(self, y, residual, post, comb):
+            return _HCPOST_COMPILED(y, residual, post, comb)
+        v41_mhc.HcPost.forward = _forward
+        v41_mhc.HcPost._functional_compiled = True
+
+
+def _grain_read_options():
+    import grain
+
+    return grain.ReadOptions(num_threads=int(os.environ.get("READ_NUM_THREADS", "16")))
+
+
+_HCPRE_COMPILED = None
+
+
+def _hcpre_forward_functional(
+    x, pre_mix, hc_fn, hc_scale, hc_base, hc_mult, sinkhorn_iters, hc_eps, norm_eps
+):
+    """Functional HcPre forward so torch.compile shares one graph across all layers."""
+    flat_tn = x.flatten(-2).float()
+    rsqrt_t1 = torch.rsqrt(flat_tn.square().mean(-1, keepdim=True) + norm_eps)
+    mixes = F.linear(flat_tn, hc_fn) * rsqrt_t1
+    pre_thc, post, comb_tmcc = mixes.split(
+        [hc_mult, hc_mult, hc_mult * hc_mult], dim=-1
+    )
+    comb = comb_tmcc.unflatten(-1, (hc_mult, hc_mult))
+    pre_thc = torch.sigmoid(pre_thc * hc_scale[0] + hc_base[:hc_mult]) + hc_eps
+    post = 2 * torch.sigmoid(
+        post * hc_scale[1] + hc_base[hc_mult : 2 * hc_mult]
+    )
+    comb = comb * hc_scale[2] + hc_base[2 * hc_mult :].view(hc_mult, hc_mult)
+    comb = torch.exp(comb - comb.amax(dim=-1, keepdim=True))
+    comb = comb / comb.sum(dim=-1, keepdim=True) + hc_eps
+    comb = comb / (comb.sum(dim=-2, keepdim=True) + hc_eps)
+    for _ in range(sinkhorn_iters - 1):
+        comb = comb / (comb.sum(dim=-1, keepdim=True) + hc_eps)
+        comb = comb / (comb.sum(dim=-2, keepdim=True) + hc_eps)
+    collapsed = torch.sum(pre_mix.unsqueeze(-1) * x.float(), dim=-2).to(x.dtype)
+    return collapsed, pre_thc, post, comb
+
+
+def _install_functional_hcpre() -> None:
+    global _HCPRE_COMPILED
+    from torchtitan_npu.models.deepseek_v4_1 import mhc as v41_mhc
+
+    if _HCPRE_COMPILED is None:
+        _HCPRE_COMPILED = torch.compile(_hcpre_forward_functional, fullgraph=True)
+    if not getattr(v41_mhc.HcPre, "_functional_compiled", False):
+        def _forward(self, x, pre_mix):
+            return _HCPRE_COMPILED(
+                x, pre_mix, self.hc_fn, self.hc_scale, self.hc_base,
+                self.hc_mult, self.sinkhorn_iters, self.hc_eps, self.norm_eps,
+            )
+        v41_mhc.HcPre.forward = _forward
+        v41_mhc.HcPre._functional_compiled = True
+
+
 V41_100M_FLAVOR = "deepseek_v4_1_100m_text"
 V41_100M_PARAMS = 99_867_024
 
 
 def _v41_100m_config():
-    """V4.1-Flash architecture pruned to 99.87M params (40 layers, vocab 32768)."""
+    """V4.1-Flash architecture pruned to ~100M params; variant selected by V41_VARIANT."""
+    variant = os.environ.get("V41_VARIANT", "base40_v32k")
+    # Topology presets: (compress_ratios, kv_source_layers, index_source_layers, candidate_source_layer)
+    topo40 = (V41_FULL_COMPRESS_RATIOS, V41_KV_SOURCE_LAYERS, V41_FULL_INDEX_SOURCE_LAYERS, V41_CANDIDATE_SOURCE_LAYER)
+    topo16 = ((0, 0) + (2,) * 14, (2,), (2, 10), 2)
+    topo20 = ((0, 0) + (2,) * 18, (2,), (2, 10), 2)
+    topo12 = ((0, 0) + (2,) * 10, (2,), (2,), 2)
+    topo8 = ((0, 0) + (2,) * 6, (2,), (2,), 2)
+    topo6 = ((0, 0) + (2,) * 4, (2,), (2,), 2)
+    topo4 = ((0, 0) + (2,) * 2, (2,), (2,), 2)
+    variants = {
+        "base40_v32k": dict(n_layers=40, dim=256, n_heads=4, head_dim=64, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=256, num_experts=8, top_k=2, vocab_size=32768, topology=topo40),
+        "base40_v2k_E10": dict(n_layers=40, dim=256, n_heads=4, head_dim=64, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=256, num_experts=10, top_k=2, vocab_size=2048, topology=topo40),
+        "base40_v2k_hd128_E8": dict(n_layers=40, dim=256, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=256, num_experts=8, top_k=2, vocab_size=2048, topology=topo40),
+        "base40_v2k_hd128_E9": dict(n_layers=40, dim=256, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=256, num_experts=9, top_k=2, vocab_size=2048, topology=topo40),
+        "wide16_hd64_v32k": dict(n_layers=16, dim=512, n_heads=4, head_dim=64, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=256, num_experts=8, top_k=2, vocab_size=32768, topology=topo16),
+        "wide16_hd128_v32k": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=256, num_experts=8, top_k=2, vocab_size=32768, topology=topo16),
+        "wide16_hd128_v2k_inter384": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=384, num_experts=8, top_k=2, vocab_size=2048, topology=topo16),
+        "wide16_hd128_v2k_inter448": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=448, num_experts=8, top_k=2, vocab_size=2048, topology=topo16),
+        "wide12_hd128_v2k_inter512": dict(n_layers=12, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=2, vocab_size=2048, topology=topo12),
+        "wide20_hd128_v2k_inter384": dict(n_layers=20, dim=384, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=384, num_experts=8, top_k=2, vocab_size=2048, topology=topo20),
+        "med16_E4_hd128_v2k_inter768": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=768, num_experts=4, top_k=2, vocab_size=2048, topology=topo16),
+        "med16_E4_hd128_v2k_inter896": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=896, num_experts=4, top_k=2, vocab_size=2048, topology=topo16),
+        "med12_E4_hd128_v2k_inter1024": dict(n_layers=12, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=1024, num_experts=4, top_k=2, vocab_size=2048, topology=topo12),
+        "wide12_v8k_inter512": dict(n_layers=12, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=2, vocab_size=8192, topology=topo12),
+        "wide8_dim768_inter512_v4k": dict(n_layers=8, dim=768, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=2, vocab_size=4096, topology=topo8),
+        "med16_E4_inter704_v2k": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=704, num_experts=4, top_k=2, vocab_size=2048, topology=topo16),
+        "wide16_hd128_inter384_v4k": dict(n_layers=16, dim=512, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=384, num_experts=8, top_k=2, vocab_size=4096, topology=topo16),
+        "wide12_hd256_nh2_v2k_inter512": dict(n_layers=12, dim=512, n_heads=2, head_dim=256, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=2, vocab_size=2048, topology=topo12),
+        "wide6_dim1024_hd128_inter512_v4k": dict(n_layers=6, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=2, vocab_size=4096, topology=topo6),
+        "wide4_dim1024_hd128_inter768_v4k": dict(n_layers=4, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=768, num_experts=8, top_k=2, vocab_size=4096, topology=topo4),
+        "wide4_topk4": dict(n_layers=4, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=768, num_experts=8, top_k=4, vocab_size=4096, topology=topo4),
+        "wide4_topk6": dict(n_layers=4, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=768, num_experts=8, top_k=6, vocab_size=4096, topology=topo4),
+        "wide4_topk8": dict(n_layers=4, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=768, num_experts=8, top_k=8, vocab_size=4096, topology=topo4),
+        "wide6_topk4": dict(n_layers=6, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=4, vocab_size=4096, topology=topo6),
+        "wide6_topk6": dict(n_layers=6, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=512, num_experts=8, top_k=6, vocab_size=4096, topology=topo6),
+        "wide4_E4_inter1424_v4k": dict(n_layers=4, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=1424, num_experts=4, top_k=2, vocab_size=4096, topology=topo4),
+        "wide4_E4_topk3_i960_v4k": dict(n_layers=4, dim=1024, n_heads=4, head_dim=128, q_lora_rank=128, o_lora_rank=128, n_groups=4, index_n_heads=8, index_head_dim=32, index_topk=32, moe_inter_dim=960, num_experts=4, top_k=3, vocab_size=4096, topology=topo4),
+    }
+    v = dict(variants[variant])
+    cr, kv, idxs, cand = v.pop("topology")
     return _make_v41_config(
-        dim=256,
-        n_heads=4,
-        head_dim=64,
+        **v,
         rope_head_dim=16,
-        q_lora_rank=128,
-        o_lora_rank=128,
-        n_groups=4,
-        index_n_heads=8,
-        index_head_dim=32,
-        index_topk=32,
-        moe_inter_dim=256,
         candidate_topk_blocks=4,
         vision_dim=128,
         vision_heads=8,
         vision_inter_dim=256,
-        max_seq_len=2048,
-        n_layers=40,
-        vocab_size=32768,
+        max_seq_len=4096,
         window_size=128,
         norm_eps=1e-20,
         hc_mult=4,
         num_shared_experts=1,
-        top_k=2,
         route_scale=1.5,
         route_norm=True,
         load_balance_coeff=0.001,
@@ -113,13 +225,69 @@ def _v41_100m_config():
         vision_layers=32,
         patch_size=14,
         downsample_ratio=3,
-        compress_ratios=V41_FULL_COMPRESS_RATIOS,
-        kv_source_layers=V41_KV_SOURCE_LAYERS,
-        index_source_layers=V41_FULL_INDEX_SOURCE_LAYERS,
-        candidate_source_layer=V41_CANDIDATE_SOURCE_LAYER,
-        num_experts=8,
+        compress_ratios=cr,
+        kv_source_layers=kv,
+        index_source_layers=idxs,
+        candidate_source_layer=cand,
         vision=False,
     )
+
+def _install_cuda_dispatcher_compile_shim() -> None:
+    """Expose the compiled-reorder helper without importing NPU-only ops."""
+    import types
+    from types import MethodType
+
+    from torchtitan_npu.patches.torchtitan.models.common.token_dispatcher import (
+        AllToAllTokenDispatcher,
+        LocalTokenDispatcher,
+    )
+
+    mod_name = "torchtitan_npu.override.common.token_dispatcher"
+    if mod_name in sys.modules and getattr(sys.modules[mod_name], "_cuda_shim", False):
+        return
+
+    def _compile_friendly_local_reorder(
+        self, x_TD, topk_scores_TK, topk_expert_ids_TK
+    ):
+        n = topk_expert_ids_TK.numel()
+        values_1d = topk_expert_ids_TK.view(-1).to(torch.int64)
+        keys = values_1d * n + torch.arange(n, device=values_1d.device)
+        token_indices_experts_sorted_N = keys.topk(
+            n, largest=False, sorted=True
+        ).indices
+        topk_scores_experts_sorted_N = topk_scores_TK.view(-1)[
+            token_indices_experts_sorted_N
+        ]
+        token_indices_experts_sorted_N = token_indices_experts_sorted_N // self.top_k
+        routed_input_ND = x_TD[token_indices_experts_sorted_N]
+        return (
+            routed_input_ND,
+            token_indices_experts_sorted_N,
+            topk_scores_experts_sorted_N,
+        )
+
+    def configure_dispatchers_for_compile(model, *, eager_all_to_all):
+        for dispatcher in model.modules():
+            if isinstance(dispatcher, (LocalTokenDispatcher, AllToAllTokenDispatcher)):
+                dispatcher._local_reorder = MethodType(
+                    _compile_friendly_local_reorder, dispatcher
+                )
+            if (
+                eager_all_to_all
+                and isinstance(dispatcher, AllToAllTokenDispatcher)
+                and dispatcher.ep_mesh is not None
+            ):
+                for name in ("dispatch", "combine"):
+                    setattr(
+                        dispatcher,
+                        name,
+                        torch.compiler.disable(getattr(dispatcher, name)),
+                    )
+
+    shim = types.ModuleType(mod_name)
+    shim.configure_dispatchers_for_compile = configure_dispatchers_for_compile
+    shim._cuda_shim = True
+    sys.modules[mod_name] = shim
 
 
 def _register_flavor() -> None:
@@ -179,8 +347,55 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
             "layers.*.hc_ffn_pre.*",
             "layers.*.attention.attn_sink",
         ),
-        local_compile_regions=[],
+        local_compile_regions=[
+            x.strip()
+            for x in os.environ.get("LOCAL_COMPILE_REGIONS", "").split(",")
+            if x.strip()
+        ],
     )
+    if os.environ.get("BLOCK_COMPILE", "0") == "1":
+        from types import SimpleNamespace
+
+        _install_cuda_dispatcher_compile_shim()
+
+        model_config = derive(
+            model_config,
+            type(model_config),
+            block_compile=SimpleNamespace(
+                backend=os.environ.get("BLOCK_COMPILE_BACKEND", "inductor"),
+                fullgraph=os.environ.get("BLOCK_COMPILE_FULLGRAPH", "1") == "1",
+            ),
+        )
+    if os.environ.get("COMPILE_HCPRE", "0") == "1":
+        _install_functional_hcpre()
+    if os.environ.get("COMPILE_HCPOST", "0") == "1":
+        _install_functional_hcpost()
+    if os.environ.get("COMPILE_MHC", "0") == "1":
+        import torch
+        from torchtitan_npu.models.deepseek_v4_1 import mhc as v41_mhc
+        for cls in (v41_mhc.HcPre, v41_mhc.HcPost):
+            if not getattr(cls, "_v41_compiled", False):
+                cls.forward = torch.compile(cls.forward, fullgraph=True)
+                cls._v41_compiled = True
+    if os.environ.get("COMPILE_ATTN", "0") == "1":
+        import torch
+        from torchtitan_npu.models.deepseek_v4_1 import attention as v41_attn
+        for cls in (v41_attn.CompressedSparseInnerAttention2,):
+            if not getattr(cls, "_v41_compiled", False):
+                cls.forward = torch.compile(cls.forward, fullgraph=True)
+                cls._v41_compiled = True
+    if os.environ.get("COMPILE_INDEXER_LOSS", "0") == "1":
+        import torch
+        from torchtitan.models.deepseek_v4.compressor import SparseIndexerLoss
+        if not getattr(SparseIndexerLoss, "_v41_compiled", False):
+            SparseIndexerLoss._teacher = torch.compile(SparseIndexerLoss._teacher, fullgraph=True)
+            SparseIndexerLoss._logged_kl = torch.compile(SparseIndexerLoss._logged_kl, fullgraph=True)
+            SparseIndexerLoss._v41_compiled = True
+    chunk = int(os.environ.get("INDEXER_LOSS_CHUNK_SIZE", "0"))
+    if chunk > 0:
+        from torchtitan.models.deepseek_v4.compressor import SparseIndexerLoss
+        for _, cfg, _, _ in model_config.traverse(SparseIndexerLoss.Config):
+            cfg.chunk_size = chunk
     alignment = compression_alignment(model_config.compress_ratios)
     loss_config = CrossEntropyLoss.Config(
         global_vocab_size=decoder_vocab_size(model_config),
@@ -188,10 +403,19 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
     profiler = Profiler.Config(
         enable_profiling=os.environ.get("ENABLE_PROFILER", "0") == "1",
         save_traces_folder=os.environ.get("PROFILE_DIR", "profiling"),
-        profile_freq=2,
-        profiler_warmup=1,
-        profiler_active=1,
+        profile_freq=int(os.environ.get("PROFILE_FREQ", "2")),
+        profiler_warmup=int(os.environ.get("PROFILE_WARMUP", "1")),
+        profiler_active=int(os.environ.get("PROFILE_ACTIVE", "1")),
     )
+    training_kwargs = dict(
+        dtype=os.environ.get("TRAIN_DTYPE", "float32"),
+        disable_cuda_graphs=True,
+        max_context_length=seq_len,
+        num_tokens_per_microbatch_per_dp_rank=microbatch_mult * seq_len,
+        steps=steps,
+    )
+    if os.environ.get("MIXED_PRECISION_REDUCE"):
+        training_kwargs["mixed_precision_reduce"] = os.environ["MIXED_PRECISION_REDUCE"]
     return Trainer.Config(
         hf_assets_path=tokenizer_dir,
         loss=loss_config,
@@ -207,6 +431,8 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
                 dataset=_c4_test_dataset(data_file, alignment)
             ),
             max_num_documents=max_num_documents,
+            num_prefetch_microbatches=int(os.environ.get("NUM_PREFETCH_MICROBATCHES", "2")),
+            read_options=_grain_read_options(),
         ),
         optim=Optim.Config(
             optimizer=OptimizersContainer.Config(
@@ -227,13 +453,7 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
                 min_lr_factor=0.0,
             ),
         ),
-        training=TrainingConfig(
-            dtype=os.environ.get("TRAIN_DTYPE", "float32"),
-            disable_cuda_graphs=True,
-            max_context_length=seq_len,
-            num_tokens_per_microbatch_per_dp_rank=microbatch_mult * seq_len,
-            steps=steps,
-        ),
+        training=TrainingConfig(**training_kwargs),
         parallelism=parallelism,
         activation_remat=None,
         checkpointer=None,

@@ -49,6 +49,14 @@ def patch(root_dir: pathlib.Path) -> None:
             if "state_dict_adapter" not in line
         ]
         p.write_text("\n".join(lines) + "\n")
+    # Use Attention Gym's fused Triton gather_attn on CUDA when available.
+    att = root / "models/deepseek_v4_1/attention.py"
+    if att.exists():
+        text = att.read_text()
+        old = '            impl="reference",'
+        new = '            impl="fused" if q.device.type == "cuda" else "reference",'
+        if old in text:
+            att.write_text(text.replace(old, new, 1))
     print(f"patched CUDA shim: {root}")
 
 

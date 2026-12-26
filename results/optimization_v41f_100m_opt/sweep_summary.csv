@@ -1,0 +1,14 @@
+case,note,variant,total_params,active_params,tokens_per_rank_step,step_ms_median,tps_per_rank,tflops_per_rank,pct_rtx143p8,memory_gib,source
+baseline_base40_v32k_1stepbatch,baseline,base40_v32k,99867024,44292496,2048,1175.0,1734.8,0.508,0.35,9.93,results/optimization_v41f_100m/summary.json
+base40_opt_mb4,base40_v32k MB4 + compile opts,base40_v32k,99867024,44292496,8192,747.46,10959.7,2.913,2.03,12.81,/work/bench/opt_base40_opt_mb4.log
+w4_logfreq10,wide4 topk2 MB12 LOG_FREQ10,wide4_dim1024_hd128_inter768_v4k (topk2),98130312,37312904,24576,297.22,82686.2,18.512,12.87,21.1,/work/bench/opt_w4_logfreq10.log
+w4_logfreq1,wide4 topk2 MB12 LOG_FREQ1,wide4_dim1024_hd128_inter768_v4k (topk2),98130312,37312904,24576,326.25,75329.9,16.865,11.73,21.1,/work/bench/opt_w4_logfreq1.log
+topk_wide4_topk4,wide4 topk4 MB12,wide4_topk4,98130312,56187272,24576,335.61,73227.9,24.687,17.17,26.49,/work/bench/opt_topk_wide4_topk4.log
+topk_wide4_topk6,wide4 topk6 MB12 (no moe_pre_w2),wide4_topk6,98130312,75061640,24576,363.1,67683.1,30.482,21.2,27.49,/work/bench/opt_topk_wide4_topk6.log
+topkm2_wide4_topk6,wide4 topk6 MB12 + moe_pre_w2,wide4_topk6,98130312,75061640,24576,344.69,71298.7,32.111,22.33,22.5,/work/bench/opt_topkm2_wide4_topk6.log
+topk6_30,wide4 topk6 MB12 + moe_pre_w2 30steps,wide4_topk6,98130312,75061640,24576,334.37,73500.1,33.102,23.02,22.5,/work/bench/opt_topk6_30.log
+topk8_30,wide4 topk8 MB12 + moe_pre_w2 30steps,wide4_topk8,98130312,93936008,24576,359.39,68382.4,38.541,26.8,27.7,/work/bench/opt_topk8_30.log
+topk_wide4_E4_inter1424_v4k,wide4 E4 topk2 inter1424 MB12,wide4_E4_inter1424_v4k,100669832,61479304,24576,339.7,72346.0,26.687,18.56,26.46,/work/bench/opt_topk_wide4_E4_inter1424_v4k.log
+topk_wide6_topk4,wide6 topk4 MB12,wide6_topk4,100379644,58436604,24576,406.56,60448.2,21.194,14.74,21.5,/work/bench/opt_topk_wide6_topk4.log
+final_topk6,FINAL wide4 topk6 MB12,wide4_topk6,98130312,75061640,24576,328.15,74892.1,33.729,23.46,22.5,results/optimization_v41f_100m_opt/summary_topk6.json
+final_topk8,FINAL wide4 topk8 MB12,wide4_topk8,98130312,93936008,24576,357.53,68737.8,38.742,26.94,27.7,results/optimization_v41f_100m_opt/summary_topk8.json

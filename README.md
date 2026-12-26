@@ -80,6 +80,27 @@
 
 说明：仅使用官方架构/config，不加载 510GB 预训练权重；词表用仓内测试 tokenizer；CUDA 路径使用 attention reference（`impl="reference"`）与 eager，未做融合 kernel 性能优化；裁剪版不能代表 552B 原模型精度或吞吐。复现：`recipes/c4_v41_gpu.py`、`scripts/patch_v41_cuda_runtime.py`、`scripts/run_train_v41_8gpu.sh`、`k8s/job-v41f-8gpu-1min.yaml`。
 
+### 2.5 V4.1f ~100M 优化：逼近 RTX PRO 4500 上限（`results/optimization_v41f_100m_opt/`）
+
+在 2.4 基线上继续做结构/编译/批大小优化：保留 V4.1-Flash 架构核心（CSA2 稀疏 attention、分层 indexer、mHC 20 轮 Sinkhorn、MoE routed+shared、SparseIndexerLoss），将模型裁剪为 4 层 dim1024、head_dim128、MoE 8 routed+1 shared / inter768 / top_k=6、vocab4096（总参数 **98,130,312**，活跃 **75,061,640**）；启用 fused Triton gather_attn、HcPre/HcPost/indexer-loss 全图编译、9 个局部编译区域（含 `moe_pre_w2_weighting`）、bf16 梯度归约、MB=12（24,576 tokens/rank/step）与 `LOG_FREQ=10`。
+
+| 项 | 基线 `e3ee6a2` | 优化主配置 `wide4_topk6` | 极限 `wide4_topk8` |
+| --- | ---: | ---: | ---: |
+| 步数 / 窗口 | 40 步 / 60.811 s | **140 步 / 61.462 s** | 130 步 / 61.673 s |
+| 窗口全局 tokens/s | 10,777 | **447,840（×41.6）** | 414,428（×38.5） |
+| 稳态 step 中位 | 1,175 ms | **328.15 ms** | 357.53 ms |
+| 稳态 tps/rank（中位） | 1,734.8 | **74,892** | 68,738 |
+| 稳态 TFLOPs/卡（中位） | 0.508 | **33.73** | 38.74 |
+| 占实测 143.8TF | 0.35% | **23.46%** | **26.94%** |
+| 显存/GPU | 9.93 GiB | 22.50 GiB | 27.70 GiB |
+| loss（首→末） | 10.85378→2.94712 | 8.86709→2.68132 | 8.86926→2.70437 |
+
+- 同在 40 层原拓扑上只做运行时优化（`base40_v32k`、MB=4 + 编译开关）也可从 1,734.8 → **10,960 tps/rank**（2.91 TF/卡，2.03% 实测峰值，12.81 GiB）。
+- topk2→topk4→topk6→topk8 在总参数相同下活跃参数 37.3→56.2→75.1→93.9M，有效算力 18.5→24.7→33.1→38.7 TF/卡；topk8 激活全部 8 个 routed experts，作为利用率上限，显存 88.3%。`wide4_topk6` 保留官方 top_k=6 且显存余量充足，推荐为主配置。
+- Kineto profile（topk6 稳态 step3）：3,542 个 GPU kernel；NCCL 125.5 ms（30.4%，其中 8×bf16 梯度 allreduce 96.6 ms + 每步 2-elem int64 token 计数同步 allreduce 28.7 ms）、cutlass SM80 GEMM 109.1 ms（26.5%）、Triton 70.0 ms（17.0%）、ATen elementwise 48.5 ms（11.8%）。每步理想计算下界 77 ms vs 实际 328 ms（计算 SOL 23.5%）；剩余差距主要是 PCIe 通信、eager/小 kernel 发射与未用 SM120 专用 GEMM/融合 MoE kernel。
+- 失败路径：4 层 wide4 的 `model.block_compile`（inductor）编译 >300 s 不可用于 1 分钟窗口；`COMPILE_ATTN=1` 被 attn-gym `autograd.Function` 重复输入阻断；MB=13/14 出现秒级 collect 停顿、MB=16 OOM，故 MB=12。
+- 复现：`V41_VARIANT=wide4_topk6 TRAIN_STEPS=140 LOG_FREQ=10 bash scripts/run_train_v41_opt_8gpu.sh`；证据：`results/optimization_v41f_100m_opt/`（README、summary/metrics/logs/structured logs、profile trace、`sweep_summary.csv`）。
+
 DeepSeek GitHub 算子评估（详见 `results/optimization_8gpu/deepseek_kernels/README.md`）：拉取 DeepGEMM/FlashMLA/DeepEP/TileKernels/DeepSelect；**DeepGEMM `nv_dev`（`7292e7b`）新增 SM120 支持**，在 RTX PRO 4500 上 dense BF16 GEMM 1.05–1.16× 于 PyTorch/cuBLAS（8192³ 143.8 TFLOPS），grouped BF16 N=512 1.19×（N=256 持平）；FlashMLA/DeepSelect 仅 SM100/103、DeepEP 需 NVLink，均不适用；TileKernels 经 TileLang 可在 SM120 运行（Sinkhorn fwd 0.034 ms、HcPost fwd+bwd 1.054 vs 1.531 ms、HcPre 自建 autograd 6.185 vs 编译版 5.599 ms），因 forward-only/对齐/依赖与 JIT 冷启动成本本轮未合入训练配方。
 
 ## 3. 目录
@@ -88,10 +109,10 @@ DeepSeek GitHub 算子评估（详见 `results/optimization_8gpu/deepseek_kernel
 - `assets/deepseek_v3/`：从 torchtitan-npu 拉取的 DeepSeek-V3 测试 tokenizer 资产。
 - `recipes/c4_v4_gpu.py`：`deepseek_v4_c4_2gpu`（基线）、`deepseek_v4_c4_2gpu_optimized`（2 卡优化）与 `deepseek_v4_c4_8gpu_optimized`（8 卡单节点）训练配方；`recipes/c4_v41_gpu.py`：DeepSeek-V4.1-Flash 100M 裁剪模型（`deepseek_v4_1_100m_c4_gpu`）（2 卡、DeepSeek-V4 debugmodel、C4 + tokenizer，含 GPU 环境适配与性能开关）。
 - `scripts/bootstrap_env.sh`：Python 3.12 venv 安装脚本（`torch==2.15.0+cu132`、`torchtitan==0.4.0`、`tokenizers==0.23.2`，兼容 devbox 与 sfagg-gpu 镜像）。
-- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `CONFIG=deepseek_v4_c4_2gpu_optimized`；基线用 `CONFIG=deepseek_v4_c4_2gpu`）；`scripts/run_train_8gpu.sh`：8 卡单节点启动脚本（默认 `NGPU=8`、`CONFIG=deepseek_v4_c4_8gpu_optimized`、`NCCL_P2P_DISABLE=1`）；`scripts/patch_v41_cuda_runtime.py` + `scripts/run_train_v41_8gpu.sh`：V4.1-Flash 100M 裁剪模型 CUDA 适配与 8 卡 1 分钟启动。
+- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `CONFIG=deepseek_v4_c4_2gpu_optimized`；基线用 `CONFIG=deepseek_v4_c4_2gpu`）；`scripts/run_train_8gpu.sh`：8 卡单节点启动脚本（默认 `NGPU=8`、`CONFIG=deepseek_v4_c4_8gpu_optimized`、`NCCL_P2P_DISABLE=1`）；`scripts/patch_v41_cuda_runtime.py` + `scripts/run_train_v41_8gpu.sh`：V4.1-Flash 100M 裁剪模型 CUDA 适配与 8 卡 1 分钟基线启动；`scripts/run_train_v41_opt_8gpu.sh`：V4.1f ~100M 优化配置（默认 `V41_VARIANT=wide4_topk6`、fused attention + 编译开关 + MB=12）启动。
 - `k8s/pod-2gpu.yaml`：基线运行实际申请的 2 GPU Pod 清单；`k8s/pod-2gpu-optimized.yaml`：优化运行使用的 sfagg-gpu 2 GPU Pod 清单。
 - `k8s/job-2gpu-1min.yaml` + `k8s/deploy.sh`：从零创建环境并复现 2 卡 1 分钟优化训练（100 步）的 K8s Job 清单（`nodeName: h3c0`，2 GPU，48Gi 内存）；`k8s/pod-8gpu-optimized.yaml`、`k8s/job-8gpu-1min.yaml` + `k8s/deploy-8gpu.sh`：8 卡单节点 Pod/Job（8 GPU，32 CPU，64Gi 内存，`deepseek_v4_c4_8gpu_optimized`）。
-- `results/`：基线运行证据；`results/optimization/`：2 卡瓶颈剖析、变体基准与优化运行证据；`results/optimization_8gpu/`：8 卡 1 分钟运行、瓶颈 profile、DeepSeek 算子（DeepGEMM/TileKernels 等）评估与基准；`results/optimization_v41f_100m/`：最新 DeepSeek-V4.1-Flash 100M 裁剪模型的 8 卡 1 分钟测试（架构/config、日志、指标、job_config、structured log）。
+- `results/`：基线运行证据；`results/optimization/`：2 卡瓶颈剖析、变体基准与优化运行证据；`results/optimization_8gpu/`：8 卡 1 分钟运行、瓶颈 profile、DeepSeek 算子（DeepGEMM/TileKernels 等）评估与基准；`results/optimization_v41f_100m/`：最新 DeepSeek-V4.1-Flash 100M 裁剪模型的 8 卡 1 分钟基线测试（架构/config、日志、指标、job_config、structured log）；`results/optimization_v41f_100m_opt/`：V4.1f ~100M 优化证据（结构扫参、编译/fused attention、1 分钟 topk6/topk8 运行、profile trace、summary/metrics/structured logs）。
 
 ## 4. 在本地重新运行（已有 venv/代码环境时）
 
@@ -116,6 +137,7 @@ KUBECTL="kubectl --kubeconfig ~/.kube/h3c-gpu-admin.conf" bash k8s/deploy.sh
 - 优化证据：`results/optimization/`（`README.md`、`summary.json`、`benchmarks.jsonl`、`optimized_100_1min.log`、`optimized_150.log`、`profile_*.txt`）
 - 8 卡证据：`results/optimization_8gpu/`（`README.md`、`summary.json`、`gpu8_final_100.log`、`gpu8_benchmarks.jsonl`、`profile8_*.txt`、`structured_logs_rank0.jsonl`、`deepseek_kernels/`）
 - V4.1-Flash 100M 证据：`results/optimization_v41f_100m/`（`README.md`、`summary.json`、`metrics.csv`、`v41f_100m_8gpu_1min_40steps.log`、`job_config.json`、`structured_logs_rank0.jsonl`、`official_v41f_flash_1214_config.json`）
+- V4.1-Flash 100M 优化证据：`results/optimization_v41f_100m_opt/`（`README.md`、`summary_topk6.json`、`summary_topk8.json`、`metrics_topk6.csv`、`metrics_topk8.csv`、`v41f_opt_100m_topk6_8gpu_1min_140steps.log`、`v41f_opt_100m_topk8_8gpu_1min_130steps.log`、`job_config_topk6.json`、`job_config_topk8.json`、`structured_logs_rank0_topk6.jsonl`、`structured_logs_rank0_topk8.jsonl`、`profile_topk6_rank0_trace.json.gz`、`sweep_summary.csv`）
 - 指标摘要：`results/summary.json`、`results/metrics.csv`
 - 训练配置快照：`results/job_config.json`
 - TensorBoard 事件与结构化日志：`results/tb/`、`results/structured_logs/`
