@@ -1,0 +1,11 @@
+case,steps,note,tokens_per_rank_step,steady_step_ms_median,steady_step_ms_mean,steady_tps_per_rank,steady_tflops_active_per_rank,pct_rtx143p8,cuda_graph_captured,last_logged_loss
+baseline_ref_mb1,40,"baseline reference/eager MB1, LR constant",2048,1201.46,1209.28,1704.6,0.453,0.32,False,2.85308
+opt_compiled_mb4,48,previous best: fused attn+local compile+bf16 reduce MB4,8192,799.55,814.00,10245.8,2.723,1.89,False,2.76429
+tile_mhc_mb4,8,TileKernels fused HcPre/HcPost MB4 (no CUDA graph),8192,791.35,889.46,10351.9,2.751,1.91,False,5.30536
+tile_mhc_moe_gate_reorder,6,+TileKernels MoE topk gate + compile-friendly reorder,8192,849.75,959.05,9640.5,2.562,1.78,False,6.07833
+tile_mhc_dense_grouped,5,+dense masked grouped linear (graph-capturable),8192,783.2,820.56,10459.6,2.78,1.93,False,6.43685
+cuda_graph_dense,6,+CUDA Graph capture (torch._grouped_mm bypassed),8192,408.27,405.94,20065.4,5.332,3.71,True,6.07875
+cuda_graph_dense_dg,6,+DeepGEMM SM120 tf32_hc_prenorm_gemm,8192,387.59,385.6,21135.8,5.617,3.91,True,6.07863
+cuda_graph_dg_log10,10,"same stack, LOG_FREQ=10",8192,365.76,380.55,22397.5,5.952,4.14,True,4.80572
+equiv_48steps,48,48-step equivalence run vs previous opt MB4 (seed42),8192,381.15,384.86,21492.8,5.712,3.97,True,2.76349
+final_fused_1min,93,FINAL 1-min fused stack (CUDA Graph+DG+Tile mHC/MoE),8192,384.18,386.72,21323.3,5.667,3.94,True,2.72976

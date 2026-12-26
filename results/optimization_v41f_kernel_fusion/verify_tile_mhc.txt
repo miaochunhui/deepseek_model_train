@@ -1,0 +1,23 @@
+Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+WARNING:absl:Failed to load jax profiler: No module named 'jax'
+W1226 17:12:13.584000 22564 venv/lib/python3.12/site-packages/torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+W1226 17:12:13.584000 22564 venv/lib/python3.12/site-packages/torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+== HcPre forward ==
+y    max=3.906e-03 mean=9.643e-09 ref_absmean=2.479e-01
+pre  max=1.192e-07 mean=3.059e-09 ref_absmean=4.950e-01
+post max=2.384e-07 mean=4.284e-09 ref_absmean=9.674e-01
+comb max=1.490e-07 mean=1.673e-08 ref_absmean=2.500e-01
+== HcPre backward ==
+dx       max=1.562e-02 mean=1.050e-05 ref_absmean=1.997e-01 relmean=5.260e-05
+dpre_mix max=3.815e-06 mean=3.758e-07 ref_absmean=6.378e+00 relmean=5.892e-08
+dfn      max=3.815e-06 mean=4.411e-07 ref_absmean=1.666e+00 relmean=2.647e-07
+dscale   max=2.384e-07 mean=1.192e-07 ref_absmean=3.207e+00 relmean=3.717e-08
+dbase    max=1.192e-06 mean=3.980e-07 ref_absmean=1.671e+00 relmean=2.382e-07
+== HcPost forward/backward ==
+out  max=3.906e-03 mean=1.114e-08
+dy     max=1.953e-03 mean=9.098e-09 ref_absmean=4.479e-01
+dres   max=7.812e-03 mean=1.537e-08 ref_absmean=4.951e-01
+dpost  max=3.815e-06 mean=3.761e-07 ref_absmean=6.394e+00
+dcomb  max=3.815e-06 mean=3.775e-07 ref_absmean=6.404e+00
+ref HcPre fwd+bwd ms 4.847 TK HcPre 1.282
+ref HcPost fwd+bwd ms 2.028 TK HcPost 0.5

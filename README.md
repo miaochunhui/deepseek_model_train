@@ -121,6 +121,27 @@
 - **硬件瓶颈**：固定 40 层 dim256 模型 profile（MB=4）达 **30,914 GPU kernel/step**（NCCL 91.1 ms、elementwise 63.6 ms/5,769 kernel、cutlass 48.5 ms/2,604、Triton 45.1 ms/17,866 等），CPU 发射/小 kernel 调度主导，故 2.72 TF/卡仅实测峰值 1.89%，并未“打满”；MB=6 病理慢（6.9s/step）、MB=8 OOM、CUDA Graph (`reduce-overhead`) 被 HcPre/HcPost 每步 80 次调用的输出覆盖阻断、block_compile >200s。进一步接近峰值需 kernel 融合/CUDA Graph/GraphTrainer/整块编译加速/SM120 专用 GEMM，且需保持数值轨迹等价。
 - 复现：`FAIR_MODE=baseline|opt_mb1|opt_mb4 bash scripts/run_train_v41_fair_8gpu.sh`；证据：`results/optimization_v41f_100m_fair/`（README、三份 summary/metrics/logs/structured logs、同 batch loss 对齐、MB=4 Kineto trace、扫参/失败汇总）。注意首次冷编译约 90–157 s，1 分钟窗口需预热编译缓存。
 
+### 2.7 kernel 融合 + CUDA Graph + SM120 GEMM（`results/optimization_v41f_kernel_fusion/`）
+
+在固定 `base40_v32k` 模型/数据/LR/MB4/seed42 上做算子融合与图捕获，数值轨迹保持 bf16/tf32 舍入级等价：
+
+| 指标（约 1 分钟窗口） | baseline MB1 40 步 | 上一轮 opt compiled MB4 48 步 | **本轮 fused stack 93 步** |
+| --- | ---: | ---: | ---: |
+| 训练窗口 | 62.114 s | 62.636 s | **60.619 s** |
+| 稳态 step 中位 | 1201.46 ms | 799.55 ms | **384.18 ms** |
+| 稳态 tps/rank | 1,704.6 | 10,245.8 | **21,323.3（×12.5）** |
+| TFLOPs/卡（active 口径） | 0.453 | 2.723 | **5.667** |
+| loss（首→末） | 10.85378→2.85308 | 10.84556→2.76429 | **10.84550→2.72976** |
+| 最低 loss | 2.77077（38） | 2.75950（47） | **2.70461（64）** |
+| 峰值显存/GPU | 9.93 GiB | 12.81 GiB | 11.19 GiB |
+
+- **mHC 融合**：TileKernels `mhc_pre_split_mixes/sinkhorn/pre_apply_mix/post` fwd+bwd 替换编译版；单层 HcPre 4.85→1.28 ms（3.8×）、HcPost 2.03→0.50 ms（4.0×）；模型 Triton kernel 17,866→2,827，显存降 1.65 GiB；前后向梯度与参考最大相对误差 ≤1e-4（HcPost bf16 舍入级）。
+- **SM120 GEMM**：Pod 内构建 DeepGEMM 2.8.2（nv_dev + 完整 CUTLASS），HcPre 前向接入 `deep_gemm.tf32_hc_prenorm_gemm` + `mhc_reduce_partials_and_rmsnorm_fwd/bwd`；单层 1.312→1.247 ms，模型 step 约再快 5%，loss 一致（前向 max diff ≤2.6e-4）；dense/grouped BF16 基准已评估但小形状不优于 cuBLAS/需自建反向，未替换常规 Linear。
+- **MoE 融合/CUDA Graph**：TileKernels `moe_topk_gate_forward/backward`（ids/weights 与参考一致，grad max diff 1.5e-7）+ 固定形状 `keys.topk` 稳定 reorder + `GroupedLinearDense`（8 个专家 masked dense GEMM 替代 `torch._grouped_mm`，因 torch 2.15 `_grouped_mm_cuda` 内部 CPU↔CUDA copy 无法被 CUDA Graph 捕获）+ 固定形状 attention metadata；开启 `DISABLE_CUDA_GRAPHS=0` 成功记录 `Recorded CUDA graph forward_backward`，step 0.799→0.384 s（2.1×）；48 步 loss 对比上一轮最大绝对差 0.01485 / 平均 0.001706 / 最大相对差 0.364%，同 48 步耗时 43.647 s vs 62.636 s。
+- **口径提示**：dense masked MoE 实际执行接近稠密 100M 的 FLOPs（8 专家全算、仅 2 专家路由不省 GEMM），按 dense 等效活跃参数折算约 12.8 TF/卡（实测峰值 8.9%）；这是绕过 `torch._grouped_mm` 捕获限制的工程权衡。
+- **未完成/受阻**：整块编译根因已定位（`_apply_compile_v4_1` 对 EP=1 也强制 fullgraph=False 导致 40 block 各自重编译；8×32 compile threads 超卖；gather_attn autograd 阻断），已 patch `fullgraph` 策略与 `TORCHINDUCTOR_COMPILE_THREADS=2`（未重新做 200s+ block_compile 计时）；GraphTrainer 需专用模型类/可追踪 gather_attn 等，本轮用内置 forward_backward CUDA Graph 代替；Attention 沿用既有 fused Triton gather_attn，Indexer 仅完成 profile 与 chunk 消融（chunk8192 无收益），完整 indexer 内核融合与 DeepGEMM masked grouped MoE 留作下一步。
+- 复现：`bash scripts/run_train_v41_fused_8gpu.sh`（默认 `MHC_BACKEND=tile MHC_PRENORM=deepgemm MOE_GATE=tile MOE_REORDER=compile MOE_LINEAR=dense FIXED_ATTN_METADATA=1 DISABLE_CUDA_GRAPHS=0 TRAIN_STEPS=93`）；证据：`results/optimization_v41f_kernel_fusion/`（README、summary/metrics/logs/structured logs、验证输出、两份 profile trace、消融 CSV）。需预热 TileLang/DeepGEMM/inductor/triton 缓存。
+
 DeepSeek GitHub 算子评估（详见 `results/optimization_8gpu/deepseek_kernels/README.md`）：拉取 DeepGEMM/FlashMLA/DeepEP/TileKernels/DeepSelect；**DeepGEMM `nv_dev`（`7292e7b`）新增 SM120 支持**，在 RTX PRO 4500 上 dense BF16 GEMM 1.05–1.16× 于 PyTorch/cuBLAS（8192³ 143.8 TFLOPS），grouped BF16 N=512 1.19×（N=256 持平）；FlashMLA/DeepSelect 仅 SM100/103、DeepEP 需 NVLink，均不适用；TileKernels 经 TileLang 可在 SM120 运行（Sinkhorn fwd 0.034 ms、HcPost fwd+bwd 1.054 vs 1.531 ms、HcPre 自建 autograd 6.185 vs 编译版 5.599 ms），因 forward-only/对齐/依赖与 JIT 冷启动成本本轮未合入训练配方。
 
 ## 3. 目录
@@ -129,10 +150,10 @@ DeepSeek GitHub 算子评估（详见 `results/optimization_8gpu/deepseek_kernel
 - `assets/deepseek_v3/`：从 torchtitan-npu 拉取的 DeepSeek-V3 测试 tokenizer 资产。
 - `recipes/c4_v4_gpu.py`：`deepseek_v4_c4_2gpu`（基线）、`deepseek_v4_c4_2gpu_optimized`（2 卡优化）与 `deepseek_v4_c4_8gpu_optimized`（8 卡单节点）训练配方；`recipes/c4_v41_gpu.py`：DeepSeek-V4.1-Flash 100M 裁剪模型（`deepseek_v4_1_100m_c4_gpu`）（2 卡、DeepSeek-V4 debugmodel、C4 + tokenizer，含 GPU 环境适配与性能开关）。
 - `scripts/bootstrap_env.sh`：Python 3.12 venv 安装脚本（`torch==2.15.0+cu132`、`torchtitan==0.4.0`、`tokenizers==0.23.2`，兼容 devbox 与 sfagg-gpu 镜像）。
-- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `CONFIG=deepseek_v4_c4_2gpu_optimized`；基线用 `CONFIG=deepseek_v4_c4_2gpu`）；`scripts/run_train_8gpu.sh`：8 卡单节点启动脚本（默认 `NGPU=8`、`CONFIG=deepseek_v4_c4_8gpu_optimized`、`NCCL_P2P_DISABLE=1`）；`scripts/patch_v41_cuda_runtime.py` + `scripts/run_train_v41_8gpu.sh`：V4.1-Flash 100M 裁剪模型 CUDA 适配与 8 卡 1 分钟基线启动；`scripts/run_train_v41_opt_8gpu.sh`：V4.1f ~100M 优化配置（默认 `V41_VARIANT=wide4_topk6`、fused attention + 编译开关 + MB=12）启动；`scripts/run_train_v41_fair_8gpu.sh`：固定 base40_v32k 模型公平对比（`FAIR_MODE=baseline|opt_mb1|opt_mb4`，恒定 LR、`LOG_FREQ=1`）。
+- `scripts/run_train_2gpu.sh`：2 卡 `torchrun` 启动脚本（默认 `CONFIG=deepseek_v4_c4_2gpu_optimized`；基线用 `CONFIG=deepseek_v4_c4_2gpu`）；`scripts/run_train_8gpu.sh`：8 卡单节点启动脚本（默认 `NGPU=8`、`CONFIG=deepseek_v4_c4_8gpu_optimized`、`NCCL_P2P_DISABLE=1`）；`scripts/patch_v41_cuda_runtime.py` + `scripts/run_train_v41_8gpu.sh`：V4.1-Flash 100M 裁剪模型 CUDA 适配与 8 卡 1 分钟基线启动；`scripts/run_train_v41_opt_8gpu.sh`：V4.1f ~100M 优化配置（默认 `V41_VARIANT=wide4_topk6`、fused attention + 编译开关 + MB=12）启动；`scripts/run_train_v41_fair_8gpu.sh`：固定 base40_v32k 模型公平对比（`FAIR_MODE=baseline|opt_mb1|opt_mb4`，恒定 LR、`LOG_FREQ=1`）；`scripts/run_train_v41_fused_8gpu.sh`：mHC/MoE 融合 + DeepGEMM SM120 HC GEMM + CUDA Graph 最终配方。
 - `k8s/pod-2gpu.yaml`：基线运行实际申请的 2 GPU Pod 清单；`k8s/pod-2gpu-optimized.yaml`：优化运行使用的 sfagg-gpu 2 GPU Pod 清单。
 - `k8s/job-2gpu-1min.yaml` + `k8s/deploy.sh`：从零创建环境并复现 2 卡 1 分钟优化训练（100 步）的 K8s Job 清单（`nodeName: h3c0`，2 GPU，48Gi 内存）；`k8s/pod-8gpu-optimized.yaml`、`k8s/job-8gpu-1min.yaml` + `k8s/deploy-8gpu.sh`：8 卡单节点 Pod/Job（8 GPU，32 CPU，64Gi 内存，`deepseek_v4_c4_8gpu_optimized`）。
-- `results/`：基线运行证据；`results/optimization/`：2 卡瓶颈剖析、变体基准与优化运行证据；`results/optimization_8gpu/`：8 卡 1 分钟运行、瓶颈 profile、DeepSeek 算子（DeepGEMM/TileKernels 等）评估与基准；`results/optimization_v41f_100m/`：最新 DeepSeek-V4.1-Flash 100M 裁剪模型的 8 卡 1 分钟基线测试（架构/config、日志、指标、job_config、structured log）；`results/optimization_v41f_100m_opt/`：V4.1f ~100M 优化证据（结构扫参、编译/fused attention、1 分钟 topk6/topk8 运行、profile trace、summary/metrics/structured logs）；`results/optimization_v41f_100m_fair/`：固定 base40_v32k 模型的公平对比证据（baseline/opt MB1/opt MB4 三组 1 分钟运行、同 batch loss 对齐、profile trace、扫参/失败汇总）。
+- `results/`：基线运行证据；`results/optimization/`：2 卡瓶颈剖析、变体基准与优化运行证据；`results/optimization_8gpu/`：8 卡 1 分钟运行、瓶颈 profile、DeepSeek 算子（DeepGEMM/TileKernels 等）评估与基准；`results/optimization_v41f_100m/`：最新 DeepSeek-V4.1-Flash 100M 裁剪模型的 8 卡 1 分钟基线测试（架构/config、日志、指标、job_config、structured log）；`results/optimization_v41f_100m_opt/`：V4.1f ~100M 优化证据（结构扫参、编译/fused attention、1 分钟 topk6/topk8 运行、profile trace、summary/metrics/structured logs）；`results/optimization_v41f_100m_fair/`：固定 base40_v32k 模型的公平对比证据（baseline/opt MB1/opt MB4 三组 1 分钟运行、同 batch loss 对齐、profile trace、扫参/失败汇总）；`results/optimization_v41f_kernel_fusion/`：mHC/MoE 融合 + DeepGEMM SM120 GEMM + CUDA Graph 证据（最终 1 分钟与 48 步等价验证、单元验证、profile、消融）。
 
 ## 4. 在本地重新运行（已有 venv/代码环境时）
 
@@ -159,6 +180,7 @@ KUBECTL="kubectl --kubeconfig ~/.kube/h3c-gpu-admin.conf" bash k8s/deploy.sh
 - V4.1-Flash 100M 证据：`results/optimization_v41f_100m/`（`README.md`、`summary.json`、`metrics.csv`、`v41f_100m_8gpu_1min_40steps.log`、`job_config.json`、`structured_logs_rank0.jsonl`、`official_v41f_flash_1214_config.json`）
 - V4.1-Flash 100M 优化证据：`results/optimization_v41f_100m_opt/`（`README.md`、`summary_topk6.json`、`summary_topk8.json`、`metrics_topk6.csv`、`metrics_topk8.csv`、`v41f_opt_100m_topk6_8gpu_1min_140steps.log`、`v41f_opt_100m_topk8_8gpu_1min_130steps.log`、`job_config_topk6.json`、`job_config_topk8.json`、`structured_logs_rank0_topk6.jsonl`、`structured_logs_rank0_topk8.jsonl`、`profile_topk6_rank0_trace.json.gz`、`sweep_summary.csv`）
 - V4.1-Flash 100M 固定模型公平对比证据：`results/optimization_v41f_100m_fair/`（`README.md`、`summary_base_ref_mb1.json`、`summary_opt_compile_mb1.json`、`summary_opt_compile_mb4.json`、`metrics_*.csv`、`v41f_fair_*steps.log`、`job_config_*.json`、`structured_logs_rank0_*.jsonl`、`loss_equivalence_mb1.json`、`profile_opt_mb4_rank0_trace.json.gz`、`sweep_fair_summary.csv`）
+- V4.1-Flash 100M 融合/CUDA Graph/SM120 GEMM 证据：`results/optimization_v41f_kernel_fusion/`（`README.md`、`summary_final_fused_1min.json`、`summary_equiv_48steps.json`、`metrics_*.csv`、`v41f_fused_*.log`、`job_config_*.json`、`structured_logs_rank0_*.jsonl`、`fusion_equiv_48.json`、`verify_tile_*.txt`、`profile_*trace.json.gz`、`sweep_kernel_fusion.csv`）
 - 指标摘要：`results/summary.json`、`results/metrics.csv`
 - 训练配置快照：`results/job_config.json`
 - TensorBoard 事件与结构化日志：`results/tb/`、`results/structured_logs/`

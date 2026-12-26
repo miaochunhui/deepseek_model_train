@@ -60,6 +60,28 @@ def patch(root_dir: pathlib.Path) -> None:
         )
         if old in text:
             att.write_text(text.replace(old, new, 1))
+    # Block-compile acceleration: only break fullgraph around EP>1 all-to-all.
+    # V4.1's _apply_compile_v4_1 forced fullgraph=False for every inductor +
+    # data-dependent router case, which made 40 blocks compile as separate
+    # subgraphs; EP=1 (our 8-GPU DDP path) has no all-to-all split and can keep
+    # fullgraph=True (same policy as V4).
+    par = root / "models/deepseek_v4_1/parallelize.py"
+    if par.exists():
+        ptxt = par.read_text()
+        old_fg = """    fullgraph = (compile_config.backend != "inductor" or force_balanced_moe) and compile_config.fullgraph
+    configure_dispatchers_for_compile(
+        model, eager_all_to_all=compile_config.backend == "inductor" and not force_balanced_moe
+    )"""
+        new_fg = """    from torchtitan.models.common.moe.token_dispatcher import AllToAllTokenDispatcher as _A2A
+    _has_ep_a2a = any(
+        isinstance(m, _A2A) and getattr(m, "ep_mesh", None) is not None
+        for b in blocks for m in b.modules()
+    )
+    _eager_a2a = compile_config.backend == "inductor" and not force_balanced_moe and _has_ep_a2a
+    fullgraph = (not _eager_a2a) and compile_config.fullgraph
+    configure_dispatchers_for_compile(model, eager_all_to_all=_eager_a2a)"""
+        if old_fg in ptxt:
+            par.write_text(ptxt.replace(old_fg, new_fg, 1))
     print(f"patched CUDA shim: {root}")
 
 

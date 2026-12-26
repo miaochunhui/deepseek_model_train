@@ -170,6 +170,221 @@ def _install_functional_hcpre() -> None:
         v41_mhc.HcPre._functional_compiled = True
 
 
+def _install_tile_mhc() -> None:
+    """Replace V4.1 HcPre/HcPost with TileKernels fused CUDA kernels."""
+    tk_root = os.environ.get("TILE_KERNELS_ROOT", "/work/TileKernels")
+    if tk_root not in sys.path:
+        sys.path.insert(0, tk_root)
+    from recipes.v41_tile_mhc import HcPostTile, HcPreTile, HcPreTileDeepGEMM
+    from torchtitan_npu.models.deepseek_v4_1 import mhc as v41_mhc
+
+    hcpre_cls = (
+        HcPreTileDeepGEMM
+        if os.environ.get("MHC_PRENORM", "torch") == "deepgemm"
+        else HcPreTile
+    )
+    if not getattr(v41_mhc.HcPre, "_tile_fused", False):
+        def _hcpre_forward(self, x, pre_mix):
+            return hcpre_cls.apply(
+                x, pre_mix, self.hc_fn, self.hc_scale, self.hc_base,
+                self.hc_mult, self.sinkhorn_iters, self.hc_eps, self.norm_eps,
+            )
+        v41_mhc.HcPre.forward = _hcpre_forward
+        v41_mhc.HcPre._tile_fused = True
+        v41_mhc.HcPre._functional_compiled = True
+    if not getattr(v41_mhc.HcPost, "_tile_fused", False):
+        def _hcpost_forward(self, y, residual, post, comb):
+            return HcPostTile.apply(y, residual, post, comb)
+        v41_mhc.HcPost.forward = _hcpost_forward
+        v41_mhc.HcPost._tile_fused = True
+        v41_mhc.HcPost._functional_compiled = True
+
+
+def _install_moe_reorder_nonzero() -> None:
+    """Stable expert bucketing via [E,N] prefix scan instead of CUB radix argsort."""
+    from torchtitan_npu.patches.torchtitan.models.common.token_dispatcher import (
+        LocalTokenDispatcher,
+    )
+
+    if getattr(LocalTokenDispatcher, "_nonzero_reorder", False):
+        return
+
+    def _local_reorder_nonzero(self, x_TD, topk_scores_TK, topk_expert_ids_TK):
+        flat_ids = topk_expert_ids_TK.view(-1)
+        n = flat_ids.numel()
+        experts = torch.arange(self.num_experts, device=flat_ids.device)
+        mask = flat_ids.unsqueeze(0) == experts.unsqueeze(1)
+        sorted_idx = torch.nonzero(mask, as_tuple=False)[:, 1]
+        topk_scores_sorted = topk_scores_TK.view(-1)[sorted_idx]
+        token_indices = sorted_idx // self.top_k
+        routed_input = x_TD[token_indices]
+        return routed_input, token_indices, topk_scores_sorted
+
+    LocalTokenDispatcher._local_reorder = _local_reorder_nonzero
+    LocalTokenDispatcher._nonzero_reorder = True
+
+
+def _install_tile_moe_gate() -> None:
+    """Use TileKernels fused sqrtsoftplus top-k gate for the V4.1 router."""
+    try:
+        import torch_remat as remat
+    except Exception:
+        remat = None
+    from torchtitan.models.common.activation import SqrtSoftplus
+    from torchtitan_npu.models.deepseek_v4_1.moe import DeepSeekV41Router
+
+    if getattr(DeepSeekV41Router, "_tile_gate", False):
+        return
+    tk_root = os.environ.get("TILE_KERNELS_ROOT", "/work/TileKernels")
+    if tk_root not in sys.path:
+        sys.path.insert(0, tk_root)
+    from recipes.v41_tile_moe import MoeTopkGateTile
+
+    original_forward = DeepSeekV41Router.forward
+
+    def _forward(
+        self,
+        x_TD,
+        expert_bias_E=None,
+        *,
+        padding_mask_T=None,
+        aux_loss_denominator=None,
+        **router_kwargs,
+    ):
+        can_fuse = (
+            padding_mask_T is None
+            and not router_kwargs
+            and self.aux_loss is None
+            and self.route_norm
+            and getattr(self, "sorted_topk", False)
+            and isinstance(self.score_func, SqrtSoftplus)
+            and getattr(self, "bias_vl", None) is None
+        )
+        if not can_fuse:
+            return original_forward(
+                self,
+                x_TD,
+                expert_bias_E,
+                padding_mask_T=padding_mask_T,
+                aux_loss_denominator=aux_loss_denominator,
+                **router_kwargs,
+            )
+        gate_TE = self.gate(x_TD)
+        if remat is not None:
+            try:
+                remat.recompute_needs_tensor(gate_TE)
+            except Exception:
+                pass
+        topk_scores_TK, topk_ids = MoeTopkGateTile.apply(
+            gate_TE, expert_bias_E, self.top_k, self.route_scale
+        )
+        routing_map_TE = torch.zeros_like(gate_TE, dtype=torch.bool).scatter_(
+            -1, topk_ids, True
+        )
+        if self.training:
+            recomputing = False
+            if remat is not None:
+                try:
+                    recomputing = bool(remat.is_recomputing())
+                except Exception:
+                    recomputing = False
+            if not recomputing:
+                with torch.no_grad():
+                    self.tokens_per_expert_E.add_(routing_map_TE.sum(dim=0))
+        return topk_scores_TK, topk_ids, routing_map_TE
+
+    DeepSeekV41Router.forward = _forward
+    DeepSeekV41Router._tile_gate = True
+
+
+def _install_compile_friendly_reorder() -> None:
+    """Traceable stable expert reorder (fixed-shape topk keys), safe for CUDA graphs."""
+    from torchtitan_npu.patches.torchtitan.models.common.token_dispatcher import (
+        LocalTokenDispatcher,
+    )
+
+    if getattr(LocalTokenDispatcher, "_compile_reorder", False):
+        return
+
+    def _reorder(self, x_TD, topk_scores_TK, topk_expert_ids_TK):
+        values_1d = topk_expert_ids_TK.view(-1).to(torch.int64)
+        n = values_1d.numel()
+        keys = values_1d * n + torch.arange(n, device=values_1d.device)
+        idx = keys.topk(n, largest=False, sorted=True).indices
+        topk_scores_sorted = topk_scores_TK.view(-1)[idx]
+        token_indices = idx // self.top_k
+        routed_input = x_TD[token_indices]
+        return routed_input, token_indices, topk_scores_sorted
+
+    LocalTokenDispatcher._local_reorder = _reorder
+    LocalTokenDispatcher._compile_reorder = True
+
+
+def _install_fixed_attention_metadata() -> None:
+    """Fixed-shape packed-document metadata (for CUDA graph capture)."""
+    from torchtitan.models.common.attention.attention import (
+        create_varlen_metadata_for_document,
+    )
+    from torchtitan_npu.models.deepseek_v4_1 import attention as v41_attn
+
+    cfg_cls = v41_attn.CompressedSparseInnerAttention2.Config
+    if getattr(cfg_cls, "_fixed_metadata", False):
+        return
+
+    def build_attention_metadata(
+        self,
+        positions,
+        *,
+        padding_mask=None,
+        max_num_documents=None,
+        max_context_length=None,
+    ):
+        bounds = create_varlen_metadata_for_document(
+            positions,
+            padding_mask=padding_mask,
+            max_num_documents=max_num_documents,
+            max_context_length=max_context_length,
+        ).cu_seq_q
+        pooled = (
+            bounds
+            if self.compress_ratio <= 1
+            else (bounds // self.compress_ratio).to(torch.int32)
+        )
+        q, swa_k, cmp_k = v41_attn.build_v41_frames(
+            bounds, pooled, self.compress_ratio
+        )
+        return v41_attn.DeepSeekV41Metadata(
+            cu_seq_q=bounds,
+            cu_seq_k=pooled,
+            position_k=positions,
+            ratio=self.compress_ratio,
+            q=q,
+            swa_k=swa_k,
+            cmp_k=cmp_k,
+        )
+
+    cfg_cls.build_attention_metadata = build_attention_metadata
+    cfg_cls._fixed_metadata = True
+
+
+def _install_dense_grouped_linear() -> None:
+    """Replace torch._grouped_mm with a CUDA-graph-safe masked dense GEMM loop."""
+    from torchtitan.models.common.linear import GroupedLinear
+    from recipes.v41_grouped import GroupedLinearDense
+
+    if getattr(GroupedLinear, "_dense_grouped", False):
+        return
+
+    def _forward(self, input_RI, offsets_E):
+        output_shape = self.weight.shape[1:-1]
+        weight_EOI = self.weight.flatten(1, -2)
+        output_RO = GroupedLinearDense.apply(input_RI, weight_EOI, offsets_E)
+        return output_RO.reshape(*output_RO.shape[:-1], *output_shape)
+
+    GroupedLinear.forward = _forward
+    GroupedLinear._dense_grouped = True
+
+
 V41_100M_FLAVOR = "deepseek_v4_1_100m_text"
 V41_100M_PARAMS = 99_867_024
 
@@ -381,6 +596,18 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
                 fullgraph=os.environ.get("BLOCK_COMPILE_FULLGRAPH", "1") == "1",
             ),
         )
+    if os.environ.get("MHC_BACKEND", "compiled") == "tile":
+        _install_tile_mhc()
+    if os.environ.get("MOE_REORDER", "") == "nonzero":
+        _install_moe_reorder_nonzero()
+    if os.environ.get("MOE_REORDER", "") == "compile":
+        _install_compile_friendly_reorder()
+    if os.environ.get("MOE_GATE", "") == "tile":
+        _install_tile_moe_gate()
+    if os.environ.get("FIXED_ATTN_METADATA", "0") == "1":
+        _install_fixed_attention_metadata()
+    if os.environ.get("MOE_LINEAR", "") == "dense":
+        _install_dense_grouped_linear()
     if os.environ.get("COMPILE_HCPRE", "0") == "1":
         _install_functional_hcpre()
     if os.environ.get("COMPILE_HCPOST", "0") == "1":
@@ -424,7 +651,8 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
     )
     training_kwargs = dict(
         dtype=os.environ.get("TRAIN_DTYPE", "float32"),
-        disable_cuda_graphs=True,
+        disable_cuda_graphs=os.environ.get("DISABLE_CUDA_GRAPHS", "1") == "1",
+        cuda_graph_per_microbatch_group=os.environ.get("CUDA_GRAPH_PER_MICROBATCH_GROUP", "0") == "1",
         max_context_length=seq_len,
         num_tokens_per_microbatch_per_dp_rank=microbatch_mult * seq_len,
         steps=steps,
