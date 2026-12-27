@@ -1,0 +1,79 @@
+Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+WARNING:absl:Failed to load jax profiler: No module named 'jax'
+W1227 03:18:56.643000 44967 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+W1227 03:18:56.644000 44967 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+[env] NVIDIA RTX PRO 4500 Blackwell SMs=82 L2=64MiB torch=2.15.0+cu132 triton=3.9.0
+
+=== 1. Sinkhorn Unit Accuracy ===
+  T=8192 scale= 1.0: fwd_max=2.38e-07 bwd_max=6.56e-07 PASS
+  T=8192 scale=10.0: fwd_max=2.98e-07 bwd_max=7.15e-07 PASS
+  T=8192 scale=30.0: fwd_max=2.68e-07 bwd_max=5.96e-07 PASS
+  all shapes/scales PASS
+
+=== 2. Standalone hcpre_dx_apply_bwd & hcpre_dfn_bwd Accuracy ===
+  T=8192: dx_max=1.562e-02 gpm_max=3.815e-06 dfn_max=7.153e-03 (rel=4.057e-04) grad_y=None=PASS
+  all shapes PASS
+
+=== 3. Full HcPreTileDeepGEMMOpt vs Compiled Ref & HcPreTileDeepGEMM ===
+  [vs compiled_ref]
+    fwd y    : max=3.906e-03  rel=1.953e-03
+    fwd pre  : max=1.779e-04  rel=1.899e-04
+    fwd post : max=3.403e-04  rel=1.841e-04
+    fwd comb : max=1.900e-04  rel=2.612e-04
+    bwd dx   : max=7.812e-03  rel=1.866e-03
+    bwd dpm  : max=7.629e-06  rel=2.182e-07
+    bwd dfn  : max=6.273e-03  rel=4.009e-04
+    bwd dsc  : max=6.721e-04  rel=8.117e-05
+    bwd dba  : max=6.652e-04  rel=1.226e-04
+  [vs HcPreTileDeepGEMM]
+    fwd y    : max=0.000e+00  rel=0.000e+00
+    fwd pre  : max=2.700e-04  rel=2.883e-04
+    fwd post : max=5.388e-04  rel=2.915e-04
+    fwd comb : max=2.607e-04  rel=3.584e-04
+    bwd dx   : max=3.125e-02  rel=7.519e-03
+    bwd dpm  : max=3.815e-06  rel=1.091e-07
+    bwd dfn  : max=6.514e-03  rel=4.163e-04
+    bwd dsc  : max=1.930e-03  rel=2.331e-04
+    bwd dba  : max=7.548e-04  rel=1.391e-04
+  edge shapes + None grads + install_tile_mhc_opt() hook PASS
+
+=== 4. CUDA Graph Capture + Replay & 30x Repeatability ===
+  CUDA Graph capture+replay diff vs eager = 0.0, 30x repeat diff = 0.0 PASS
+
+=== 5. Cold-L2 AAAA BBBB Benchmarks & Real SOL% (T=8192, M=4, D=256) ===
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  sinkhorn_fwd: TK=6.22us (ev=8.83us) -> Opt=3.51us (ev=6.14us)  speedup=1.77x  T_SOL=1.49us  SOL=42.4%
+  sinkhorn_bwd: TK=38.79us (ev=41.02us) -> Opt=6.12us (ev=8.19us)  speedup=6.33x  T_SOL=2.24us  SOL=36.5%
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:01 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  hcpre_dx_apply_bwd: 57.40us  W_min=38.93MB  T_SOL=55.34us  SOL=96.4%
+  hcpre_dfn_bwd     : 27.15us  W_min=17.66MB  T_SOL=23.97us  SOL=88.3%
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:19:02 44967:44967 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  FWD full: DG=72.64us (kineto=65.64us) -> Opt=40.83us (kineto=37.58us)  speedup=1.78x  T_SOL=32.42us  SOL(CG)=79.4%  SOL(kineto)=86.3%
+  BWD full: DG=418.24us (kineto=399.69us, eager=432.26us) -> Opt=69.89us (kineto=70.66us, eager=76.24us)  speedup=5.98x  T_SOL=56.60us  SOL(CG)=81.0%  SOL(kineto)=80.1%
+  80-call step impact (CG cold-L2): BWD 33.46ms -> 5.59ms (save 27.87ms), FWD+BWD 39.27ms -> 8.86ms (save 30.41ms)
+  [Kineto breakdown: Opt FWD]
+     20x   32.09 us/call  _hcpre_prenorm_apply_fwd_kernel
+     20x    5.49 us/call  _hcpre_rmsnorm_split_sinkhorn_fwd_m4_kernel
+  [Kineto breakdown: Opt BWD]
+     20x   59.09 us/call  _hcpre_dx_dfn_apply_bwd_kernel
+     20x    9.37 us/call  _hcpre_small_bwd_m4_20_kernel
+     20x    2.20 us/call  _fused_bwd_epilogue_reduce_kernel
+
+ALL TESTS AND BENCHMARKS PASSED

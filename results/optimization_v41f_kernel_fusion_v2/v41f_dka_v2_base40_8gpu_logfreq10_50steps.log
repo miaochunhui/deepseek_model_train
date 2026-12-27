@@ -1,0 +1,60 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[rank0]:Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+[rank0]:WARNING:absl:Failed to load jax profiler: No module named 'jax'
+[rank0]:[titan] 2026-12-27 03:25:45,645 - __main__ - INFO - torchtitan version: 0.4.0 (0.0.0 means __version__ is not defined correctly).
+[rank0]:[titan] 2026-12-27 03:25:45,647 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - [PATCH] MetricsProcessor.log -> patched_log
+[rank0]:[titan] 2026-12-27 03:25:45,648 - torchtitan_npu.patches.torchtitan.components.optimizer - INFO - [PATCH] OptimizersContainer save/load -> replica-dedup layout contexts (upstream #4411)
+[rank0]:[titan] 2026-12-27 03:25:45,669 - torchtitan_npu.patches.torchtitan.config.loader - INFO - [PATCH] ConfigLoader.load --print-config -> format_config (upstream #6290)
+[rank0]:[titan] 2026-12-27 03:25:45,669 - torchtitan_npu.patches.torchtitan.config.override - INFO - [PATCH] torchtitan.config.apply_overrides -> grouped folded logs (upstream #6180, #6315)
+[rank0]:[titan] 2026-12-27 03:25:45,670 - torchtitan_npu.patches.torchtitan.trainer - INFO - [PATCH] Trainer.Config.maybe_log -> patched_maybe_log (upstream #6290)
+[rank0]:W1227 03:25:45.736000 47274 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+[rank0]:W1227 03:25:45.737000 47274 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+[rank0]:[titan] 2026-12-27 03:25:49,673 - torchtitan.observability.structured_logger.jsonl_handler - INFO - Structured logging -> JSONL: /work/bench/fair-dka_v2_log10_mb4/structured_logs/training.global_rank_0.20261227-032549-SKBVS0.jsonl
+[rank0]:[titan] 2026-12-27 03:25:49,752 - torchtitan.distributed.utils - WARNING - TORCH_NCCL_ASYNC_ERROR_HANDLING=1 will be overridden to 3.
+[rank0]:[titan] 2026-12-27 03:25:50,599 - torchtitan.tools.garbage_collector - INFO - [GC] Initial GC collection took 0.00 seconds
+[rank0]:[titan] 2026-12-27 03:25:50,599 - torchtitan.distributed.parallelism_context - INFO - Building device mesh with parallelism: pp=1, dp_replicate=8, dp_shard=1, cp=1, tp=1, ep=1
+[rank0]:[titan] 2026-12-27 03:25:50,646 - torchtitan.distributed.parallelism_context - INFO - Successfully created meshes with active axes: ['loss', 'dp_replicate', 'dp']
+[rank0]:[titan] 2026-12-27 03:25:50,648 - torchtitan.observability.metrics - INFO - CUDA capacity: NVIDIA RTX PRO 4500 Blackwell with 31.37GiB memory
+[rank0]:[titan] 2026-12-27 03:25:50,687 - torchtitan.trainer - INFO - Saved job configs to /work/bench/fair-dka_v2_log10_mb4/job_config.json
+[rank0]:[titan] 2026-12-27 03:25:50,710 - torchtitan.observability.metrics - INFO - TensorBoard logging enabled. Logs will be saved at /work/bench/fair-dka_v2_log10_mb4/tb/20261227-0325
+[rank0]:[titan] 2026-12-27 03:25:50,710 - torchtitan.tools.utils - WARNING - Error running lspci: [Errno 2] No such file or directory: 'lspci', fallback to use device_name
+[rank0]:[titan] 2026-12-27 03:25:50,710 - torchtitan.tools.utils - WARNING - Peak flops undefined for: NVIDIA RTX PRO 4500 Blackwell, fallback to A100
+[rank0]:[titan] 2026-12-27 03:25:50,711 - torchtitan.components.tokenizer - INFO - Loading tokenizer from tokenizer.json
+[rank0]:[titan] 2026-12-27 03:25:51,113 - torchtitan.models.common.flops - INFO - Total parameter count: 99,867,024, active parameters: 44,292,496
+[rank0]:[titan] 2026-12-27 03:25:51,993 - torchtitan.distributed.fsdp - INFO - Applied HSDP to the model
+[rank0]:[titan] 2026-12-27 03:25:52,876 - torchtitan.training_engine - INFO - Model DeepSeekV41Model.Config size: 99,867,024 total parameters
+[rank0]:[titan] 2026-12-27 03:25:52,960 - torchtitan.components.optim.optimizer - INFO - Optimizer AdamW (model_part=0): 878 params [.*] {'lr': tensor(0.0008, device='cuda:0'), 'betas': (0.9, 0.95), 'eps': 1e-08, 'weight_decay': 0.1, 'foreach': None, 'fused': True}
+[rank0]:[titan] 2026-12-27 03:25:52,971 - torchtitan.trainer - INFO - Peak FLOPS used for computing MFU: 3.120e+14
+[rank0]:[titan] 2026-12-27 03:25:52,971 - torchtitan.trainer - INFO - CUDA memory usage for model: 0.51GiB(1.64%)
+[rank0]:[titan] 2026-12-27 03:25:52,971 - torchtitan.trainer - INFO - Trainer is initialized with 8192 tokens per DP rank, 65536 tokens per train step, gradient accumulation steps 1, maximum context length 2048, total steps 50 (warmup 2)
+[rank0]:[titan] 2026-12-27 03:25:52,971 - torchtitan.trainer - INFO - Training starts at step 1
+[rank0]:/work/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+[rank0]:  warn_once(FP_FUSION_DEFAULT_WARNING)
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:362: UserWarning: FSDP2-wrapped module (FSDPDeepSeekV41TransformerBlock) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+[rank0]:  output = self._register_pre_backward_hook(output)
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:362: UserWarning: FSDP2-wrapped module (FSDPDeepSeekV41TransformerBlock) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+[rank0]:  output = self._register_pre_backward_hook(output)
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:362: UserWarning: FSDP2-wrapped module (FSDPDeepSeekV41TransformerBlock) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+[rank0]:  output = self._register_pre_backward_hook(output)
+[rank0]:[titan] 2026-12-27 03:26:13,566 - torchtitan.observability.metrics - INFO - [31mstep:  1  [32mloss: 10.84535  [38;2;180;60;0mgrad_norm:  2.4514  [38;2;54;234;195mmemory:  7.60GiB(24.22%)  [34mtps: 398  [36mtflops: 0.12  [35mmfu: 0.04%[39m
+[rank0]:[titan] 2026-12-27 03:26:13,566 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  1  sparse_indexer_loss/mean: 0.001171
+[rank0]:[titan] 2026-12-27 03:26:13,566 - torchtitan.distributed.utils - INFO - Synchronizing and adjusting timeout for all ProcessGroups to 0:01:40
+[rank0]:[titan] 2026-12-27 03:26:15,247 - torchtitan.distributed.cuda_graph - INFO - Recorded CUDA graph forward_backward
+[rank0]:[titan] 2026-12-27 03:26:15,478 - torchtitan.distributed.cuda_graph - INFO - Recorded CUDA graph optimizer
+[rank0]:[titan] 2026-12-27 03:26:16,285 - torchtitan.observability.metrics - INFO - [31mstep: 10  [32mloss:  4.80103  [38;2;180;60;0mgrad_norm:  2.4161  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 27,133  [36mtflops: 7.96  [35mmfu: 2.55%[39m
+[rank0]:[titan] 2026-12-27 03:26:16,285 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 10  sparse_indexer_loss/mean: 0.000773
+[rank0]:[titan] 2026-12-27 03:26:17,431 - torchtitan.observability.metrics - INFO - [31mstep: 20  [32mloss:  3.07186  [38;2;180;60;0mgrad_norm:  0.7413  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 71,559  [36mtflops: 20.99  [35mmfu: 6.73%[39m
+[rank0]:[titan] 2026-12-27 03:26:17,431 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 20  sparse_indexer_loss/mean: 0.000857
+[rank0]:[titan] 2026-12-27 03:26:18,581 - torchtitan.observability.metrics - INFO - [31mstep: 30  [32mloss:  2.83906  [38;2;180;60;0mgrad_norm:  0.4572  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 71,300  [36mtflops: 20.91  [35mmfu: 6.70%[39m
+[rank0]:[titan] 2026-12-27 03:26:18,581 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 30  sparse_indexer_loss/mean: 0.000999
+[rank0]:[titan] 2026-12-27 03:26:19,737 - torchtitan.observability.metrics - INFO - [31mstep: 40  [32mloss:  2.83316  [38;2;180;60;0mgrad_norm:  0.3267  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 70,898  [36mtflops: 20.79  [35mmfu: 6.66%[39m
+[rank0]:[titan] 2026-12-27 03:26:19,738 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 40  sparse_indexer_loss/mean: 0.001427
+[rank0]:[titan] 2026-12-27 03:26:20,821 - torchtitan.tools.garbage_collector - INFO - [GC] Performing periodic GC collection took 0.04 seconds
+[rank0]:[titan] 2026-12-27 03:26:20,946 - torchtitan.observability.metrics - INFO - [31mstep: 50  [32mloss:  2.77302  [38;2;180;60;0mgrad_norm:  0.2249  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 67,866  [36mtflops: 19.90  [35mmfu: 6.38%[39m
+[rank0]:[titan] 2026-12-27 03:26:20,946 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 50  sparse_indexer_loss/mean: 0.001697
+[rank0]:[titan] 2026-12-27 03:26:20,946 - torchtitan.trainer - INFO - Sleeping 2 seconds for other ranks to complete
+[rank0]:[titan] 2026-12-27 03:26:22,946 - torchtitan.trainer - INFO - Training completed
+[rank0]:[titan] 2026-12-27 03:26:23,607 - __main__ - INFO - Process group destroyed

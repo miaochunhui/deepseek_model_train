@@ -1,0 +1,129 @@
+[CHECK] base40_a128_hook (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=balanced,align=128)
+  out          max_abs=2.4414e-04 rel_l2=4.3804e-03
+  grad_x       max_abs=2.4414e-04 rel_l2=4.3770e-03
+  grad_scores  max_abs=5.3994e-04 rel_l2=2.3850e-03
+  grad_w13     max_abs=5.2661e-03 rel_l2=3.6936e-03
+  grad_w2      max_abs=5.5702e-03 rel_l2=3.6921e-03
+[CHECK] base40_a64 (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=balanced,align=64)
+  out          max_abs=2.4414e-04 rel_l2=4.3804e-03
+  grad_x       max_abs=2.4414e-04 rel_l2=4.3770e-03
+  grad_scores  max_abs=5.3994e-04 rel_l2=2.3850e-03
+  grad_w13     max_abs=5.2661e-03 rel_l2=3.6936e-03
+  grad_w2      max_abs=5.5702e-03 rel_l2=3.6921e-03
+[CHECK] base40_skew_empty_a128 (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=skew_empty,align=128)
+  out          max_abs=2.4414e-04 rel_l2=4.3796e-03
+  grad_x       max_abs=2.4414e-04 rel_l2=4.3681e-03
+  grad_scores  max_abs=4.6849e-04 rel_l2=2.3545e-03
+  grad_w13     max_abs=8.6941e-03 rel_l2=3.6770e-03
+  grad_w2      max_abs=7.3942e-03 rel_l2=3.6795e-03
+[CHECK] base40_skew_empty_a64 (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=skew_empty,align=64)
+  out          max_abs=2.4414e-04 rel_l2=4.3796e-03
+  grad_x       max_abs=2.4414e-04 rel_l2=4.3681e-03
+  grad_scores  max_abs=4.6849e-04 rel_l2=2.3545e-03
+  grad_w13     max_abs=8.6941e-03 rel_l2=3.6770e-03
+  grad_w2      max_abs=7.3942e-03 rel_l2=3.6795e-03
+[CHECK] single_first_a128 (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=single_first,align=128)
+  out          max_abs=2.4414e-04 rel_l2=3.9635e-03
+  grad_x       max_abs=4.8828e-04 rel_l2=3.7804e-03
+  grad_scores  max_abs=4.6849e-04 rel_l2=2.3437e-03
+  grad_w13     max_abs=1.5269e-02 rel_l2=3.1967e-03
+  grad_w2      max_abs=1.6647e-02 rel_l2=3.4112e-03
+[CHECK] single_last_a64 (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=single_last,align=64)
+  out          max_abs=2.4414e-04 rel_l2=3.9679e-03
+  grad_x       max_abs=4.8828e-04 rel_l2=3.7801e-03
+  grad_scores  max_abs=4.3362e-04 rel_l2=2.3586e-03
+  grad_w13     max_abs=1.4831e-02 rel_l2=3.1842e-03
+  grad_w2      max_abs=1.5059e-02 rel_l2=3.4120e-03
+[CHECK] fp32_x_fp32_w (T=8192,D=256,E=8,K=2,F=256,x=torch.float32,w=torch.float32,lim=10.0,abs=True,mode=balanced,align=128)
+  out          max_abs=1.5259e-04 rel_l2=3.9841e-03
+  grad_x       max_abs=2.4605e-04 rel_l2=3.9750e-03
+  grad_scores  max_abs=5.3994e-04 rel_l2=2.3850e-03
+  grad_w13     max_abs=5.2661e-03 rel_l2=3.6936e-03
+  grad_w2      max_abs=5.5702e-03 rel_l2=3.6921e-03
+[CHECK] bf16_x_bf16_w (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.bfloat16,lim=10.0,abs=True,mode=balanced,align=64)
+  out          max_abs=2.4414e-04 rel_l2=4.3804e-03
+  grad_x       max_abs=2.4414e-04 rel_l2=4.3770e-03
+  grad_scores  max_abs=5.3994e-04 rel_l2=2.3850e-03
+  grad_w13     max_abs=7.8125e-03 rel_l2=3.9837e-03
+  grad_w2      max_abs=7.8125e-03 rel_l2=3.9841e-03
+[CHECK] post_w2_scores (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=False,mode=balanced,align=128)
+  out          max_abs=2.4414e-04 rel_l2=4.5883e-03
+  grad_x       max_abs=4.8828e-04 rel_l2=3.9563e-03
+  grad_scores  max_abs=6.4831e-04 rel_l2=3.5681e-03
+  grad_w13     max_abs=5.0567e-03 rel_l2=3.2642e-03
+  grad_w2      max_abs=5.1028e-03 rel_l2=3.2665e-03
+[CHECK] unclamped_swiglu (T=8192,D=256,E=8,K=2,F=256,x=torch.bfloat16,w=torch.float32,lim=None,abs=True,mode=balanced,align=64)
+  out          max_abs=2.4414e-04 rel_l2=4.3804e-03
+  grad_x       max_abs=2.4414e-04 rel_l2=4.3770e-03
+  grad_scores  max_abs=5.3994e-04 rel_l2=2.3850e-03
+  grad_w13     max_abs=5.2661e-03 rel_l2=3.6936e-03
+  grad_w2      max_abs=5.5702e-03 rel_l2=3.6921e-03
+[CHECK] large_N_fallback_49k (T=8192,D=256,E=8,K=6,F=256,x=torch.bfloat16,w=torch.float32,lim=10.0,abs=True,mode=balanced,align=128)
+  out          max_abs=2.4414e-04 rel_l2=5.3236e-03
+  grad_x       max_abs=3.6621e-04 rel_l2=5.3287e-03
+  grad_scores  max_abs=5.3994e-04 rel_l2=2.3690e-03
+  grad_w13     max_abs=3.6309e-03 rel_l2=3.6906e-03
+  grad_w2      max_abs=3.5335e-03 rel_l2=3.6825e-03
+[CUDA_GRAPH align=128] replay_vs_eager_max_diff={'y': 0.0, 'dx': 0.0, 'ds': 0.0, 'dw13': 0.0, 'dw2': 0.0}
+[REPEAT_30X align=128] max_diff=0.0000e+00
+[CUDA_GRAPH align=64] replay_vs_eager_max_diff={'y': 0.0, 'dx': 0.0, 'ds': 0.0, 'dw13': 0.0, 'dw2': 0.0}
+[REPEAT_30X align=64] max_diff=0.0000e+00
+[SOL_MODEL] FLOPs=19.3274 GFLOP | MinDRAM=28.25 MiB | T_compute@234TF=82.60us | T_compute@202TF=95.68us | T_mem@703GB/s=42.11us | T_SOL=82.60us
+[AAAA_BBBB] BaseDG_OpCG_a128: mean=964.24us med=964.61us | Mega_OpCG_a128: mean=211.34us med=210.98us | speedup=4.56x
+[AAAA_BBBB] Mega_OpCG_a128: mean=211.49us med=210.98us | Mega_OpCG_a64: mean=227.58us med=227.36us | speedup=0.93x
+[AAAA_BBBB] BaseDG_BwdCG_a128: mean=986.26us med=985.09us | Mega_BwdCG_a128: mean=229.41us med=229.41us | speedup=4.30x
+[AAAA_BBBB] Mega_BwdCG_a128: mean=228.97us med=229.41us | Mega_BwdCG_a64: mean=246.52us med=245.79us | speedup=0.93x
+[AAAA_BBBB] Mega_OpCG_fp32w_a128: mean=212.00us med=213.02us | Mega_OpCG_bf16w_a128: mean=206.30us med=206.88us | speedup=1.03x
+[SUMMARY] OpCG BaseDG_a128=964.24us | Mega_a128=211.34us (SOL=39.1%, 91.5 TF) | Mega_a64=227.58us (SOL=36.3%, 84.9 TF) | Mega_bf16w_a128=206.30us (SOL=40.0%) | BwdCG Base=986.26us vs Mega_a128=229.41us vs Mega_a64=246.52us | Best=a128 211.34us (4.56x vs BaseDG, saved=30.12ms/step@40L)
+
+[PROFILE Mega_OpCG_a128]
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 256u, 512u,...         0.00%       0.000us         0.00%       0.000us       0.000us      63.199us        23.11%      63.199us      63.199us             1  
+void v41_moe_mega::k_grouped_bf16_tn_sm120_kernel<fl...         0.00%       0.000us         0.00%       0.000us       0.000us      38.240us        13.98%      38.240us      38.240us             1  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 512u, 256u,...         0.00%       0.000us         0.00%       0.000us       0.000us      32.480us        11.88%      32.480us      32.480us             1  
+void v41_moe_mega::moe_swiglu_weight_bwd_vec8_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      28.160us        10.30%      28.160us      28.160us             1  
+void v41_moe_mega::k_grouped_bf16_tn_sm120_kernel<fl...         0.00%       0.000us         0.00%       0.000us       0.000us      25.984us         9.50%      25.984us      25.984us             1  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 256u, 256u,...         0.00%       0.000us         0.00%       0.000us       0.000us      21.024us         7.69%      21.024us      21.024us             1  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 256u, 256u,...         0.00%       0.000us         0.00%       0.000us       0.000us      19.840us         7.25%      19.840us      19.840us             1  
+void v41_moe_mega::moe_gather_sum_vec8_kernel<__nv_b...         0.00%       0.000us         0.00%       0.000us       0.000us       9.600us         3.51%       9.600us       4.800us             2  
+v41_moe_mega::cast_two_fp32_to_bf16_kernel(float con...         0.00%       0.000us         0.00%       0.000us       0.000us       8.896us         3.25%       8.896us       8.896us             1  
+void v41_moe_mega::moe_swiglu_weight_fwd_vec8_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us       8.128us         2.97%       8.128us       8.128us             1  
+void v41_moe_mega::moe_scatter_to_pad_vec8_kernel<__...         0.00%       0.000us         0.00%       0.000us       0.000us       7.552us         2.76%       7.552us       7.552us             1  
+void v41_moe_mega::moe_assign_and_scatter_vec8_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us       6.751us         2.47%       6.751us       6.751us             1  
+v41_moe_mega::moe_scan_chunks_fast_kernel(int const*...         0.00%       0.000us         0.00%       0.000us       0.000us       2.208us         0.81%       2.208us       2.208us             1  
+void v41_moe_mega::moe_count_chunks_fast_kernel<long...         0.00%       0.000us         0.00%       0.000us       0.000us       1.409us         0.52%       1.409us       1.409us             1  
+                                        cudaGraphLaunch         3.81%      78.315us        91.98%       1.889ms       1.889ms       0.000us         0.00%       0.000us       0.000us             1  
+                                Activity Buffer Request        88.17%       1.810ms        88.17%       1.810ms       1.810ms       0.000us         0.00%       0.000us       0.000us             1  
+                                  cudaDeviceSynchronize         8.02%     164.656us         8.02%     164.656us      82.328us       0.000us         0.00%       0.000us       0.000us             2  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.053ms
+Self CUDA time total: 273.471us
+
+
+[PROFILE Mega_OpCG_a64]
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 256u, 512u,...         0.00%       0.000us         0.00%       0.000us       0.000us      73.215us        25.15%      73.215us      73.215us             1  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 256u, 256u,...         0.00%       0.000us         0.00%       0.000us       0.000us      43.103us        14.81%      43.103us      21.551us             2  
+void v41_moe_mega::k_grouped_bf16_tn_sm120_kernel<fl...         0.00%       0.000us         0.00%       0.000us       0.000us      39.263us        13.49%      39.263us      39.263us             1  
+void deep_gemm::sm120_bf16_gemm_impl<0u, 512u, 256u,...         0.00%       0.000us         0.00%       0.000us       0.000us      32.384us        11.12%      32.384us      32.384us             1  
+void v41_moe_mega::moe_swiglu_weight_bwd_vec8_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      28.288us         9.72%      28.288us      28.288us             1  
+void v41_moe_mega::k_grouped_bf16_tn_sm120_kernel<fl...         0.00%       0.000us         0.00%       0.000us       0.000us      26.816us         9.21%      26.816us      26.816us             1  
+void v41_moe_mega::cast_and_transpose_3d_kernel<floa...         0.00%       0.000us         0.00%       0.000us       0.000us      11.328us         3.89%      11.328us       5.664us             2  
+void v41_moe_mega::moe_gather_sum_vec8_kernel<__nv_b...         0.00%       0.000us         0.00%       0.000us       0.000us       9.824us         3.37%       9.824us       4.912us             2  
+void v41_moe_mega::moe_swiglu_weight_fwd_vec8_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us       8.416us         2.89%       8.416us       8.416us             1  
+void v41_moe_mega::moe_scatter_to_pad_vec8_kernel<__...         0.00%       0.000us         0.00%       0.000us       0.000us       7.936us         2.73%       7.936us       7.936us             1  
+void v41_moe_mega::moe_assign_and_scatter_vec8_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us       6.912us         2.37%       6.912us       6.912us             1  
+v41_moe_mega::moe_scan_chunks_fast_kernel(int const*...         0.00%       0.000us         0.00%       0.000us       0.000us       2.208us         0.76%       2.208us       2.208us             1  
+void v41_moe_mega::moe_count_chunks_fast_kernel<long...         0.00%       0.000us         0.00%       0.000us       0.000us       1.440us         0.49%       1.440us       1.440us             1  
+                                        cudaGraphLaunch         3.24%      67.370us        90.75%       1.888ms       1.888ms       0.000us         0.00%       0.000us       0.000us             1  
+                                Activity Buffer Request        87.51%       1.820ms        87.51%       1.820ms       1.820ms       0.000us         0.00%       0.000us       0.000us             1  
+                                  cudaDeviceSynchronize         9.25%     192.485us         9.25%     192.485us      96.242us       0.000us         0.00%       0.000us       0.000us             2  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.080ms
+Self CUDA time total: 291.133us
+
+ALL_MOE_MEGA_TESTS_PASS

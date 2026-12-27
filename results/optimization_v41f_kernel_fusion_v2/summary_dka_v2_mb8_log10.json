@@ -1,0 +1,68 @@
+{
+  "name": "dka_v2_mb8_log10",
+  "description": "DKA v2 full stack MB=8 LOG_FREQ=10 throughput ceiling (100% NCCL overlapped)",
+  "model": {
+    "total_parameters": 99867024,
+    "active_parameters": 44292496,
+    "variant": "base40_v32k"
+  },
+  "run": {
+    "steps": 20,
+    "tokens_per_rank_step": 16384,
+    "global_tokens_per_step": 131072,
+    "total_tokens_global": 2621440,
+    "start_time": "2026-12-27 03:27:38,087",
+    "end_time": "2026-12-27 03:28:14,148",
+    "training_window_s": 36.061,
+    "first_step_s": 28.599,
+    "steady_step_ms_median": 186.11,
+    "steady_step_ms_mean": 190.72,
+    "steady_forward_backward_ms_median": 4.53,
+    "steady_tps_per_rank_median": 88031.9,
+    "steady_global_tps_median": 704254.9,
+    "steady_tflops_per_rank_median": 23.395,
+    "pct_rtx144p0": 16.24,
+    "memory_max_gib": 14.75,
+    "first_loss": 10.84739,
+    "last_loss": 3.1213,
+    "min_loss": 3.1213,
+    "min_loss_step": 20,
+    "last_grad_norm": 0.6165,
+    "cuda_graph_captured": true
+  },
+  "logged_metric_rows": [
+    {
+      "ts": "2026-12-27 03:28:06,685",
+      "step": 1,
+      "loss": 10.84739,
+      "grad_norm": 2.4586,
+      "memory_gib": 13.91,
+      "memory_pct": 44.33,
+      "tps": 573,
+      "tflops": 0.17,
+      "mfu_pct": 0.05
+    },
+    {
+      "ts": "2026-12-27 03:28:10,255",
+      "step": 10,
+      "loss": 4.76079,
+      "grad_norm": 2.4758,
+      "memory_gib": 14.75,
+      "memory_pct": 47.02,
+      "tps": 41327,
+      "tflops": 12.12,
+      "mfu_pct": 3.88
+    },
+    {
+      "ts": "2026-12-27 03:28:12,148",
+      "step": 20,
+      "loss": 3.1213,
+      "grad_norm": 0.6165,
+      "memory_gib": 14.75,
+      "memory_pct": 47.02,
+      "tps": 86602,
+      "tflops": 25.4,
+      "mfu_pct": 8.14
+    }
+  ]
+}

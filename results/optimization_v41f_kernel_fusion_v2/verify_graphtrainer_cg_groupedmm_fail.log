@@ -1,0 +1,976 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[rank0]:Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+[rank0]:WARNING:absl:Failed to load jax profiler: No module named 'jax'
+[rank0]:[titan] 2026-12-27 01:24:48,497 - __main__ - INFO - torchtitan version: 0.4.0 (0.0.0 means __version__ is not defined correctly).
+[rank0]:[titan] 2026-12-27 01:24:48,500 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - [PATCH] MetricsProcessor.log -> patched_log
+[rank0]:[titan] 2026-12-27 01:24:48,500 - torchtitan_npu.patches.torchtitan.components.optimizer - INFO - [PATCH] OptimizersContainer save/load -> replica-dedup layout contexts (upstream #4411)
+[rank0]:[titan] 2026-12-27 01:24:48,522 - torchtitan_npu.patches.torchtitan.config.loader - INFO - [PATCH] ConfigLoader.load --print-config -> format_config (upstream #6290)
+[rank0]:[titan] 2026-12-27 01:24:48,522 - torchtitan_npu.patches.torchtitan.config.override - INFO - [PATCH] torchtitan.config.apply_overrides -> grouped folded logs (upstream #6180, #6315)
+[rank0]:[titan] 2026-12-27 01:24:48,522 - torchtitan_npu.patches.torchtitan.trainer - INFO - [PATCH] Trainer.Config.maybe_log -> patched_maybe_log (upstream #6290)
+[rank0]:W1227 01:24:48.589000 9670 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+[rank0]:W1227 01:24:48.590000 9670 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+[rank0]:[titan] 2026-12-27 01:24:48,747 - torchtitan.observability.structured_logger.jsonl_handler - INFO - Structured logging -> JSONL: /work/bench/gt_out_gt_cg/structured_logs/training.global_rank_0.20261227-012448-O27WOD.jsonl
+[rank0]:[titan] 2026-12-27 01:24:49,217 - torchtitan.distributed.utils - WARNING - TORCH_NCCL_ASYNC_ERROR_HANDLING=1 will be overridden to 3.
+[rank0]:[titan] 2026-12-27 01:24:50,016 - torchtitan.tools.garbage_collector - INFO - [GC] Initial GC collection took 0.00 seconds
+[rank0]:[titan] 2026-12-27 01:24:50,016 - torchtitan.distributed.parallelism_context - INFO - Building device mesh with parallelism: pp=1, dp_replicate=8, dp_shard=1, cp=1, tp=1, ep=1
+[rank0]:[titan] 2026-12-27 01:24:50,146 - torchtitan.distributed.parallelism_context - INFO - Successfully created meshes with active axes: ['loss', 'dp_replicate', 'dp']
+[rank0]:[titan] 2026-12-27 01:24:50,148 - torchtitan.observability.metrics - INFO - CUDA capacity: NVIDIA RTX PRO 4500 Blackwell with 31.37GiB memory
+[rank0]:[titan] 2026-12-27 01:24:50,185 - torchtitan.trainer - INFO - Saved job configs to /work/bench/gt_out_gt_cg/job_config.json
+[rank0]:[titan] 2026-12-27 01:24:50,206 - torchtitan.observability.metrics - INFO - TensorBoard logging enabled. Logs will be saved at /work/bench/gt_out_gt_cg/tb/20261227-0124
+[rank0]:[titan] 2026-12-27 01:24:50,207 - torchtitan.tools.utils - WARNING - Error running lspci: [Errno 2] No such file or directory: 'lspci', fallback to use device_name
+[rank0]:[titan] 2026-12-27 01:24:50,207 - torchtitan.tools.utils - WARNING - Peak flops undefined for: NVIDIA RTX PRO 4500 Blackwell, fallback to A100
+[rank0]:[titan] 2026-12-27 01:24:50,208 - torchtitan.components.tokenizer - INFO - Loading tokenizer from tokenizer.json
+[rank0]:[titan] 2026-12-27 01:24:50,613 - torchtitan.models.common.flops - INFO - Total parameter count: 99,867,024, active parameters: 44,292,496
+[rank0]:[titan] 2026-12-27 01:24:51,004 - torchtitan.experiments.graph_trainer.common_utils - INFO - Applied Data Parallel (simple_fsdp) (dp mode=replicate) to the model
+[rank0]:[titan] 2026-12-27 01:24:51,020 - torchtitan.experiments.graph_trainer.compile - INFO - Graph capture will happen at training time
+[rank0]:[titan] 2026-12-27 01:24:51,754 - torchtitan.training_engine - INFO - Model GraphTrainerDeepSeekV41Model.Config size: 99,867,024 total parameters
+[rank0]:[titan] 2026-12-27 01:24:51,762 - torchtitan.components.optim.optimizer - INFO - Optimizer AdamW (model_part=0): 878 params [.*] {'lr': 0.0008, 'betas': (0.9, 0.95), 'eps': 1e-08, 'weight_decay': 0.1, 'foreach': None, 'fused': True}
+[rank0]:[titan] 2026-12-27 01:24:51,775 - torchtitan.distributed.offloading - INFO - NUMA binding applied for GPU 0
+[rank0]:[titan] 2026-12-27 01:24:51,776 - torchtitan.trainer - INFO - Peak FLOPS used for computing MFU: 3.120e+14
+[rank0]:[titan] 2026-12-27 01:24:51,776 - torchtitan.trainer - INFO - CUDA memory usage for model: 0.51GiB(1.64%)
+[rank0]:[titan] 2026-12-27 01:24:51,776 - torchtitan.trainer - INFO - Trainer is initialized with 8192 tokens per DP rank, 65536 tokens per train step, gradient accumulation steps 1, maximum context length 2048, total steps 6 (warmup 2)
+[rank0]:[titan] 2026-12-27 01:24:51,776 - torchtitan.trainer - INFO - Training starts at step 1
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257] Failed to apply NUMA binding for input={'device_index': 0, 'numa_options': {'affinity_mode': <AffinityMode.NODE: 'node'>, 'should_fall_back_if_binding_fails': True}}
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257] Traceback (most recent call last):
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 214, in _maybe_apply_numa_binding_to_current_process
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]     logical_cpu_indices = _get_validated_logical_cpus_to_bind_to(
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 277, in _get_validated_logical_cpus_to_bind_to
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]     _raise_if_binding_invalid(logical_cpu_indices=logical_cpu_indices)
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 286, in _raise_if_binding_invalid
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257]     raise RuntimeError("numactl CLI is required for NUMA binding")
+[rank0]:[rank0]:E1227 01:24:51.774000 9670 torch/numa/binding.py:257] RuntimeError: numactl CLI is required for NUMA binding
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259] Continuing executing without applying NUMA binding, despite exception Traceback (most recent call last):
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 214, in _maybe_apply_numa_binding_to_current_process
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]     logical_cpu_indices = _get_validated_logical_cpus_to_bind_to(
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 277, in _get_validated_logical_cpus_to_bind_to
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]     _raise_if_binding_invalid(logical_cpu_indices=logical_cpu_indices)
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 286, in _raise_if_binding_invalid
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259]     raise RuntimeError("numactl CLI is required for NUMA binding")
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259] RuntimeError: numactl CLI is required for NUMA binding
+[rank0]:[rank0]:W1227 01:24:51.775000 9670 torch/numa/binding.py:259] 
+[rank0]:[titan] 2026-12-27 01:25:52,216 - torchtitan.experiments.graph_trainer.passes - INFO - Applying 12 graph passes:
+[rank0]:  1. remove_parameter_gradient_markers_pass
+[rank0]:  2. eliminate_dead_code_pass
+[rank0]:  3. canonicalize_graph_pass
+[rank0]:  4. deduplicate_fsdp_unshard_chains_pass
+[rank0]:  5. tag_with_memory_policy_pass
+[rank0]:  6. apply_cpu_offload_pass
+[rank0]:  7. selective_activation_remat_pass
+[rank0]:  8. apply_paged_stash_pass
+[rank0]:  9. joint_transformer_block_bucketing_reordering_pass
+[rank0]:  10. annotate_flex_attention_for_regional_inductor_pass
+[rank0]:  11. regional_inductor_pass
+[rank0]:  12. insert_kernel_annotations_pass
+[rank0]:[titan] 2026-12-27 01:25:58,317 - torchtitan.experiments.graph_trainer.passes - INFO - Pass remove_parameter_gradient_markers_pass took 2.997s
+[rank0]:[titan] 2026-12-27 01:25:58,336 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [remove_parameter_gradient_markers_pass] graph diff:
+[rank0]:  nodes: 86606 -> 85728 (-878)
+[rank0]:  op changes:
+[rank0]:      alias.default: 2752 -> 1874 (-878)
+[rank0]:[titan] 2026-12-27 01:26:01,474 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Eliminated dead code from the graph
+[rank0]:[titan] 2026-12-27 01:26:01,474 - torchtitan.experiments.graph_trainer.passes - INFO - Pass eliminate_dead_code_pass took 3.120s
+[rank0]:[titan] 2026-12-27 01:26:01,493 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [eliminate_dead_code_pass] graph diff:
+[rank0]:  nodes: 85728 -> 84805 (-923)
+[rank0]:  op changes:
+[rank0]:      _assert_async.msg: 136 -> 0 (-136)
+[rank0]:      _to_copy.default: 4796 -> 4716 (-80)
+[rank0]:      add.Tensor: 8367 -> 8359 (-8)
+[rank0]:      alias.default: 1874 -> 1769 (-105)
+[rank0]:      all.default: 136 -> 0 (-136)
+[rank0]:      getitem: 1392 -> 1296 (-96)
+[rank0]:      gt.Tensor: 8 -> 1 (-7)
+[rank0]:      index_select.default: 48 -> 32 (-16)
+[rank0]:      le.Scalar: 136 -> 0 (-136)
+[rank0]:      logsumexp.default: 40 -> 38 (-2)
+[rank0]:      scalar_tensor.default: 528 -> 526 (-2)
+[rank0]:      select.int: 281 -> 279 (-2)
+[rank0]:      slice.Tensor: 1276 -> 1274 (-2)
+[rank0]:      squeeze.dim: 839 -> 837 (-2)
+[rank0]:      sub.Tensor: 424 -> 409 (-15)
+[rank0]:      unsqueeze.default: 1968 -> 1952 (-16)
+[rank0]:      view.default: 8745 -> 8585 (-160)
+[rank0]:      where.self: 528 -> 526 (-2)
+[rank0]:[titan] 2026-12-27 01:26:04,339 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Removed 5310 identity view/reshape node(s) from the graph
+[rank0]:[titan] 2026-12-27 01:26:06,960 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Removed 1024 back-to-back transpose node(s) from the graph
+[rank0]:[titan] 2026-12-27 01:26:06,981 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Removed 118 identity slice node(s)
+[rank0]:[titan] 2026-12-27 01:26:12,218 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Normalized 3435 view op(s) to reshape
+[rank0]:[titan] 2026-12-27 01:26:12,218 - torchtitan.experiments.graph_trainer.passes - INFO - Pass canonicalize_graph_pass took 10.707s
+[rank0]:[titan] 2026-12-27 01:26:12,236 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [canonicalize_graph_pass] graph diff:
+[rank0]:  nodes: 84805 -> 78353 (-6452)
+[rank0]:  op changes:
+[rank0]:      _unsafe_view.default: 160 -> 0 (-160)
+[rank0]:      reshape.default: 0 -> 3435 (+3435)
+[rank0]:      slice.Tensor: 1274 -> 1156 (-118)
+[rank0]:      t.default: 1720 -> 696 (-1024)
+[rank0]:      view.default: 8585 -> 0 (-8585)
+[rank0]:[titan] 2026-12-27 01:26:12,285 - torchtitan.experiments.graph_trainer.passes - INFO - Pass deduplicate_fsdp_unshard_chains_pass took 0.032s
+[rank0]:[titan] 2026-12-27 01:26:12,302 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [deduplicate_fsdp_unshard_chains_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO - Applied selective activation checkpointing (SAC) graph pass.
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Forced 142 nodes to MUST_SAVE at layer boundaries
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer non-layer: 41 MUST_SAVE, 15 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 0: 6 MUST_SAVE, 592 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 1: 6 MUST_SAVE, 592 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 2: 10 MUST_SAVE, 834 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,040 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 3: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 4: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 5: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 6: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 7: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 8: 10 MUST_SAVE, 834 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 9: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 10: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 11: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 12: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 13: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 14: 10 MUST_SAVE, 834 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 15: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 16: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 17: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 18: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 19: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 20: 14 MUST_SAVE, 837 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 21: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 22: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 23: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 24: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 25: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 26: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 27: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 28: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 29: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 30: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 31: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 32: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 33: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 34: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 35: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 36: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 37: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 38: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,041 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 39: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:26:15,260 - torchtitan.experiments.graph_trainer.passes - INFO - Pass tag_with_memory_policy_pass took 2.940s
+[rank0]:[titan] 2026-12-27 01:26:15,277 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [tag_with_memory_policy_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:26:15,313 - torchtitan.experiments.graph_trainer.passes - INFO - Pass apply_cpu_offload_pass took 0.019s
+[rank0]:[titan] 2026-12-27 01:26:15,328 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [apply_cpu_offload_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:26:25,032 - torchtitan.experiments.graph_trainer.passes - INFO - Pass selective_activation_remat_pass took 9.689s
+[rank0]:[titan] 2026-12-27 01:26:25,055 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [selective_activation_remat_pass] graph diff:
+[rank0]:  nodes: 78353 -> 104690 (+26337)
+[rank0]:  op changes:
+[rank0]:      _conj.default: 176 -> 216 (+40)
+[rank0]:      _fused_rms_norm.default: 169 -> 338 (+169)
+[rank0]:      _grouped_mm.default: 240 -> 320 (+80)
+[rank0]:      _log_softmax.default: 39 -> 77 (+38)
+[rank0]:      _softmax.default: 43 -> 86 (+43)
+[rank0]:      _to_copy.default: 4716 -> 6259 (+1543)
+[rank0]:      abs.default: 38 -> 76 (+38)
+[rank0]:      add.Tensor: 8359 -> 12363 (+4004)
+[rank0]:      alias.default: 1769 -> 1979 (+210)
+[rank0]:      all.dim: 40 -> 80 (+40)
+[rank0]:      amax.default: 81 -> 161 (+80)
+[rank0]:      any.dim: 38 -> 76 (+38)
+[rank0]:      arange.default: 223 -> 429 (+206)
+[rank0]:      bitwise_and.Tensor: 205 -> 361 (+156)
+[rank0]:      bitwise_not.default: 358 -> 664 (+306)
+[rank0]:      bmm.default: 430 -> 596 (+166)
+[rank0]:      cat.default: 494 -> 823 (+329)
+[rank0]:      clamp.default: 200 -> 400 (+200)
+[rank0]:      clamp_min.default: 162 -> 324 (+162)
+[rank0]:      clone.default: 257 -> 337 (+80)
+[rank0]:      constant_pad_nd.default: 38 -> 76 (+38)
+[rank0]:      cumsum.default: 78 -> 156 (+78)
+[rank0]:      deterministic_scatter_add.default: 40 -> 80 (+40)
+[rank0]:      div.Tensor: 13234 -> 16588 (+3354)
+[rank0]:      empty.memory_format: 2 -> 4 (+2)
+[rank0]:      eq.Tensor: 119 -> 157 (+38)
+[rank0]:      exp.default: 118 -> 236 (+118)
+[rank0]:      expand.default: 3811 -> 4091 (+280)
+[rank0]:      floor_divide.default: 87 -> 165 (+78)
+[rank0]:      gather.default: 88 -> 128 (+40)
+[rank0]:      ge.Scalar: 118 -> 236 (+118)
+[rank0]:      ge.Tensor: 48 -> 88 (+40)
+[rank0]:      getitem: 1296 -> 1943 (+647)
+[rank0]:      index.Tensor: 460 -> 920 (+460)
+[rank0]:      index_select.default: 32 -> 40 (+8)
+[rank0]:      isneginf.default: 40 -> 80 (+40)
+[rank0]:      logsumexp.default: 38 -> 76 (+38)
+[rank0]:      lt.Scalar: 206 -> 252 (+46)
+[rank0]:      lt.Tensor: 48 -> 88 (+40)
+[rank0]:      masked_fill.Scalar: 489 -> 757 (+268)
+[rank0]:      mean.dim: 80 -> 160 (+80)
+[rank0]:      mm.default: 1064 -> 1411 (+347)
+[rank0]:      mm.dtype: 160 -> 200 (+40)
+[rank0]:      mul.Tensor: 6593 -> 7648 (+1055)
+[rank0]:      ne.Scalar: 38 -> 76 (+38)
+[rank0]:      new_zeros.default: 170 -> 172 (+2)
+[rank0]:      permute.default: 790 -> 1220 (+430)
+[rank0]:      pow.Tensor_Scalar: 240 -> 320 (+80)
+[rank0]:      reciprocal.default: 38 -> 76 (+38)
+[rank0]:      relu.default: 16 -> 24 (+8)
+[rank0]:      reshape.default: 3435 -> 5189 (+1754)
+[rank0]:      rsqrt.default: 80 -> 160 (+80)
+[rank0]:      scalar_tensor.default: 526 -> 764 (+238)
+[rank0]:      searchsorted.Tensor: 94 -> 180 (+86)
+[rank0]:      select.int: 279 -> 519 (+240)
+[rank0]:      sigmoid.default: 160 -> 320 (+160)
+[rank0]:      silu.default: 80 -> 160 (+80)
+[rank0]:      slice.Tensor: 1156 -> 1866 (+710)
+[rank0]:      softplus.default: 40 -> 80 (+40)
+[rank0]:      sort.stable: 40 -> 80 (+40)
+[rank0]:      split_with_sizes.default: 80 -> 160 (+80)
+[rank0]:      sqrt.default: 40 -> 80 (+40)
+[rank0]:      squeeze.dim: 837 -> 1036 (+199)
+[rank0]:      sub.Tensor: 409 -> 721 (+312)
+[rank0]:      sum.default: 278 -> 316 (+38)
+[rank0]:      sum.dim_IntList: 7785 -> 11225 (+3440)
+[rank0]:      t.default: 696 -> 1043 (+347)
+[rank0]:      topk.default: 49 -> 89 (+40)
+[rank0]:      transpose.int: 1174 -> 1532 (+358)
+[rank0]:      unbind.int: 80 -> 160 (+80)
+[rank0]:      unsqueeze.default: 1952 -> 3532 (+1580)
+[rank0]:      view_as_complex.default: 272 -> 403 (+131)
+[rank0]:      view_as_real.default: 272 -> 403 (+131)
+[rank0]:      where.self: 526 -> 764 (+238)
+[rank0]:      xlogy.Tensor: 38 -> 76 (+38)
+[rank0]:      zeros_like.default: 81 -> 121 (+40)
+[rank0]:[titan] 2026-12-27 01:26:25,088 - torchtitan.experiments.graph_trainer.passes - INFO - Pass apply_paged_stash_pass took 0.010s
+[rank0]:[titan] 2026-12-27 01:26:25,110 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [apply_paged_stash_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:26:35,258 - torchtitan.experiments.graph_trainer.fsdp_passes - INFO - FSDP reorder: 0 overlap deps across 0 target nodes
+[rank0]:[titan] 2026-12-27 01:26:39,008 - torchtitan.experiments.graph_trainer.passes - INFO - Pass joint_transformer_block_bucketing_reordering_pass took 13.877s
+[rank0]:[titan] 2026-12-27 01:26:39,034 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [joint_transformer_block_bucketing_reordering_pass] graph diff:
+[rank0]:  nodes: 104690 -> 106056 (+1366)
+[rank0]:  op changes:
+[rank0]:      all_reduce.default: 1198 -> 42 (-1156)
+[rank0]:      cat.default: 823 -> 865 (+42)
+[rank0]:      getitem: 1943 -> 3141 (+1198)
+[rank0]:      split_with_sizes.default: 160 -> 202 (+42)
+[rank0]:      view.default: 0 -> 2396 (+2396)
+[rank0]:      wait_tensor.default: 1198 -> 42 (-1156)
+[rank0]:[titan] 2026-12-27 01:26:39,112 - torchtitan.experiments.graph_trainer.passes - INFO - Pass annotate_flex_attention_for_regional_inductor_pass took 0.053s
+[rank0]:[titan] 2026-12-27 01:26:39,136 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [annotate_flex_attention_for_regional_inductor_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:26:42,622 - torchtitan.experiments.graph_trainer.passes - INFO - Pass regional_inductor_pass took 3.463s
+[rank0]:[titan] 2026-12-27 01:26:42,648 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [regional_inductor_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:26:46,971 - torchtitan.experiments.graph_trainer.passes - INFO - Pass insert_kernel_annotations_pass took 4.298s
+[rank0]:[titan] 2026-12-27 01:26:47,005 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [insert_kernel_annotations_pass] graph diff:
+[rank0]:  nodes: 106056 -> 124586 (+18530)
+[rank0]:  op changes:
+[rank0]:      _enter: 0 -> 9265 (+9265)
+[rank0]:      _exit: 0 -> 9265 (+9265)
+[rank0]:[titan] 2026-12-27 01:26:47,005 - torchtitan.experiments.graph_trainer.passes - INFO - All 12 graph passes took 54.788s
+[rank0]:[titan] 2026-12-27 01:26:55,056 - torchtitan.observability.metrics - INFO - [31mstep:  1  [32mloss: 10.84554  [38;2;180;60;0mgrad_norm:  2.4491  [38;2;54;234;195mmemory:  5.13GiB(16.35%)  [34mtps: 66  [36mtflops: 0.02  [35mmfu: 0.01%[39m
+[rank0]:[titan] 2026-12-27 01:26:55,057 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  1  sparse_indexer_loss/mean: 0.001180
+[rank0]:[titan] 2026-12-27 01:26:55,057 - torchtitan.distributed.utils - INFO - Synchronizing and adjusting timeout for all ProcessGroups to 0:01:40
+[rank0]:[titan] 2026-12-27 01:26:57,275 - torchtitan.observability.metrics - INFO - [31mstep:  2  [32mloss:  9.37710  [38;2;180;60;0mgrad_norm:  3.1899  [38;2;54;234;195mmemory:  5.84GiB(18.63%)  [34mtps: 3,696  [36mtflops: 1.08  [35mmfu: 0.35%[39m
+[rank0]:[titan] 2026-12-27 01:26:57,275 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  2  sparse_indexer_loss/mean: 0.001101
+[rank0]:[rank0]:E1227 01:26:57.432000 9670 torch/distributed/pipelining/schedules.py:3764] _PipelineScheduleRuntime caught exception at step 0 when running action 0FULL_FORWARD_BACKWARD0.  Full Schedule:
+[rank0]:[rank0]:E1227 01:26:57.433000 9670 torch/distributed/pipelining/schedules.py:3769]         Rank 0                 
+[rank0]:[rank0]:E1227 01:26:57.433000 9670 torch/distributed/pipelining/schedules.py:3769] Step 0: 0FULL_FORWARD_BACKWARD0 <-- ERROR HERE
+[rank0]:[rank0]:E1227 01:26:57.433000 9670 torch/distributed/pipelining/schedules.py:3769] 
+[rank0]:[rank0]: Traceback (most recent call last):
+[rank0]:[rank0]:   File "<frozen runpy>", line 198, in _run_module_as_main
+[rank0]:[rank0]:   File "<frozen runpy>", line 88, in _run_code
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/train.py", line 72, in <module>
+[rank0]:[rank0]:     main()
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/train.py", line 58, in main
+[rank0]:[rank0]:     trainer.train()
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+[rank0]:[rank0]:     result = f(*args, **kwargs)
+[rank0]:[rank0]:              ^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+[rank0]:[rank0]:     self.train_step(data_iterator)
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+[rank0]:[rank0]:     forward_backward_result = engine.forward_backward(
+[rank0]:[rank0]:                               ^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+[rank0]:[rank0]:     return func(*args, **kwargs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+[rank0]:[rank0]:     result = self._run_forward_backward(
+[rank0]:[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+[rank0]:[rank0]:     return graph_wrapper(*flat_inputs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+[rank0]:[rank0]:     output = super().__call__(*args)
+[rank0]:[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+[rank0]:[rank0]:     self._output = self._fn(*args)
+[rank0]:[rank0]:                    ^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+[rank0]:[rank0]:     return fn(*step_args, **step_kwargs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+[rank0]:[rank0]:     loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+[rank0]:[rank0]:                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+[rank0]:[rank0]:     self.pp_schedule.step(
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+[rank0]:[rank0]:     self.schedule.step(*args, **kwargs)
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+[rank0]:[rank0]:     self._comp_type_to_function_map[action.computation_type](
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+[rank0]:[rank0]:     loss, param_grads = graphs.forward_backward(
+[rank0]:[rank0]:                         ^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+[rank0]:[rank0]:     outputs = self._run(
+[rank0]:[rank0]:               ^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+[rank0]:[rank0]:     flat_outputs = traced_result.gm(*flat_inputs)
+[rank0]:[rank0]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+[rank0]:[rank0]:     return self._wrapped_call(self, *args, **kwargs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+[rank0]:[rank0]:     raise e
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+[rank0]:[rank0]:     return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+[rank0]:[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+[rank0]:[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:   File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+[rank0]:[rank0]:   File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+[rank0]:[rank0]:     return self._op(*args, **kwargs)
+[rank0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]: RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+W1227 01:27:04.349000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9670 closing signal SIGTERM
+W1227 01:27:04.352000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9671 closing signal SIGTERM
+W1227 01:27:04.352000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9672 closing signal SIGTERM
+W1227 01:27:04.352000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9673 closing signal SIGTERM
+W1227 01:27:04.352000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9674 closing signal SIGTERM
+W1227 01:27:04.353000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9676 closing signal SIGTERM
+W1227 01:27:04.353000 9626 torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 9677 closing signal SIGTERM
+E1227 01:27:05.246000 9626 torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: 1) local_rank: 5 (pid: 9675) of binary: /work/venv/bin/python
+E1227 01:27:05.265000 9626 torch/distributed/elastic/multiprocessing/errors/error_handler.py:194] no error file defined for parent, to copy child error file (/work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/5/error.json)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 1142, in <module>
+    main()
+  File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+    result = f(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^
+  File "/work/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 1138, in main
+    run(args)
+  File "/work/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 1129, in run
+    elastic_launch(
+  File "/work/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 197, in __call__
+    return launch_agent(
+           ^^^^^^^^^^^^^
+  File "/work/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 386, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+torchtitan.train FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 9670) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/0/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+[2]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 9671) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/1/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+[3]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 2 (local_rank: 2)
+  exitcode  : 1 (pid: 9672) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/2/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+[4]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 3 (local_rank: 3)
+  exitcode  : 1 (pid: 9673) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/3/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+[5]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 4 (local_rank: 4)
+  exitcode  : 1 (pid: 9674) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/4/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+[6]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 6 (local_rank: 6)
+  exitcode  : 1 (pid: 9676) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/6/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+[7]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 7 (local_rank: 7)
+  exitcode  : 1 (pid: 9677) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/7/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-27_01:26:57
+  host      : deepseek-v41f
+  rank      : 5 (local_rank: 5)
+  exitcode  : 1 (pid: 9675) 
+  error_file: /work/tmp/torchelastic_7jy9txzp/none_e9ob3tf_/attempt_0/5/error.json
+  traceback : Traceback (most recent call last):
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+      result = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 478, in train
+      self.train_step(data_iterator)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/trainer.py", line 381, in train_step
+      forward_backward_result = engine.forward_backward(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/observability/structured_logger/structured_logging.py", line 509, in sync_wrapper
+      return func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/training_engine.py", line 651, in forward_backward
+      result = self._run_forward_backward(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 612, in run
+      return graph_wrapper(*flat_inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 528, in __call__
+      output = super().__call__(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 475, in __call__
+      self._output = self._fn(*args)
+                     ^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/distributed/cuda_graph.py", line 583, in run_flat
+      return fn(*step_args, **step_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 297, in _forward_backward_body
+      loss, group_loss_metrics = self._pp_forward_backward_microbatch_group(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/trainer.py", line 337, in _pp_forward_backward_microbatch_group
+      self.pp_schedule.step(
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 962, in step
+      self.schedule.step(*args, **kwargs)
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/_torch_compat/__init__.py:pytorch-200238:PipelineScheduleMulti.step", line 124, in step
+      self._step_microbatches(
+    File "/work/venv/lib/python3.12/site-packages/torch/distributed/pipelining/schedules.py", line 3753, in _step_microbatches
+      self._comp_type_to_function_map[action.computation_type](
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/graph_pp/runner.py", line 593, in _handle_forward_backward
+      loss, param_grads = graphs.forward_backward(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/spmd_graph_builder.py", line 147, in forward_backward
+      outputs = self._run(
+                ^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torchtitan/experiments/graph_trainer/make_fx_tracer.py", line 720, in _run
+      flat_outputs = traced_result.gm(*flat_inputs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 1008, in call_wrapped
+      return self._wrapped_call(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 515, in __call__
+      raise e
+    File "/work/venv/lib/python3.12/site-packages/torch/fx/graph_module.py", line 501, in __call__
+      return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+      return self._call_impl(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+      return forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<eval_with_key>.54 from /work/venv/lib/python3.12/site-packages/torch/fx/experimental/proxy_tensor.py:1968 in wrapped", line 596, in forward
+      _grouped_mm = torch.ops.aten._grouped_mm.default(index_8, transpose_6, cumsum);  index_8 = transpose_6 = None
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/work/venv/lib/python3.12/site-packages/torch/_ops.py", line 916, in __call__
+      return self._op(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.
+  
+============================================================

@@ -1,0 +1,25 @@
+== w13 R=16384 E=8 O=512 I=256 counts=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] wdtype=torch.float32 ==
+y          max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2743e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dX         max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.8048e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dW         max_abs=2.5000e-01 mean_abs=7.3466e-03 ref_absmean=9.0274e+00 rel_mean=8.1381e-04 rel_l2=2.0169e-03
+== w2 R=16384 E=8 O=256 I=256 counts=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] wdtype=torch.float32 ==
+y          max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2746e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dX         max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2756e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dW         max_abs=2.5000e-01 mean_abs=1.4515e-02 ref_absmean=9.0244e+00 rel_mean=1.6084e-03 rel_l2=2.8370e-03
+== w13_bf16 R=16384 E=8 O=512 I=256 counts=[2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048] wdtype=torch.bfloat16 ==
+y          max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2769e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dX         max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.8047e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dW         max_abs=2.5000e-01 mean_abs=7.3108e-03 ref_absmean=9.0169e+00 rel_mean=8.1079e-04 rel_l2=2.0133e-03
+== w13_skew R=16384 E=8 O=512 I=256 counts=[5000, 0, 3000, 2000, 0, 4384, 2000, 0] wdtype=torch.float32 ==
+y          max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2767e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dX         max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.8053e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dW         max_abs=5.0000e-01 mean_abs=9.5313e-03 ref_absmean=7.0162e+00 rel_mean=1.3585e-03 rel_l2=2.6693e-03
+== w2_skew R=16384 E=8 O=256 I=256 counts=[5000, 0, 3000, 2000, 0, 4384, 2000, 0] wdtype=torch.float32 ==
+y          max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2780e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dX         max_abs=0.0000e+00 mean_abs=0.0000e+00 ref_absmean=1.2768e-01 rel_mean=0.0000e+00 rel_l2=0.0000e+00
+dW         max_abs=5.0000e-01 mean_abs=1.1183e-02 ref_absmean=7.0101e+00 rel_mean=1.5953e-03 rel_l2=2.7376e-03
+CUDA_GRAPH w13: replay max_abs y=0.0000e+00 dX=0.0000e+00 dW=5.0000e-01 dW_rel_l2=2.4705e-03
+CUDA_GRAPH w2: replay max_abs y=0.0000e+00 dX=0.0000e+00 dW=5.0000e-01 dW_rel_l2=2.7862e-03
+TIMING w13 dense_fwd_bwd=1.736ms dg_fwd_bwd=0.531ms speedup=3.27x
+TIMING w2 dense_fwd_bwd=1.498ms dg_fwd_bwd=0.476ms speedup=3.14x
+ALL_PASS

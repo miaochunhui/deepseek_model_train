@@ -1,0 +1,13 @@
+stage,microbatch,log_freq,steps,window_s,steady_step_ms_median,steady_tps_per_rank,steady_global_tps,active_tflops_per_gpu,pct_144tf_peak,memory_max_gib,last_loss,min_loss,equiv_48_max_rel_pct,cuda_graph,note
+baseline_ref_mb1,1,1,40,62.114,1201.46,1704.6,13637,0.453,0.31,9.93,2.85308,2.77077,ref_mb1,false,commit 8adc821 reference/eager MB1
+v8_opt_compiled_mb4,4,1,48,62.636,799.55,10245.8,81966,2.723,1.89,12.81,2.76429,2.75950,ref_mb4,false,commit 8adc821 fused attn + local compile MB4
+v9_fused_dense_cg,4,1,93,60.619,384.18,21323.3,170587,5.667,3.93,11.19,2.72976,2.70461,0.364,true,commit 093c933 Tile mHC + DG prenorm + dense MoE + CG
+r1_blockcompile_warm_cg,4,1,8,NA,336.00,24381.0,195048,6.479,4.50,11.65,NA,NA,0.44_5step,true,patch_v41_block_compile cold 224.8s / warm 66.1s
+r1_graphtrainer_fx_eager,4,1,6,NA,2175.00,3766.4,30131,1.001,0.69,6.16,6.07660,6.07660,0.03_6step,false,GraphTrainer FX 11 passes V41_ATTN_IMPL=reference
+r1_graphtrainer_outer_cg,4,1,6,NA,1882.00,4352.8,34822,1.157,0.80,6.16,6.07747,6.07747,0.02_6step,true,GraphTrainer outer CUDA Graph MOE_LINEAR=dense
+r1_grouped_dg_plus_indexer_v1,4,1,8,NA,216.00,37925.9,303407,10.078,7.00,8.70,5.30505,5.30505,0.01_8step,true,true DeepGEMM grouped BF16 + Triton indexer v1
+v10_dka_v2_equiv48,4,1,48,30.665,135.40,60502.1,484017,16.079,11.16,8.45,2.76211,2.75877,0.1534,true,DKA v2 full stack 48-step strict equivalence
+v10_dka_v2_1min_mb4,4,1,264,60.477,136.40,60057.8,480462,15.961,11.08,8.45,2.23078,2.22107,0.1534,true,DKA v2 full stack 1-min fair window (264 steps)
+v10_dka_v2_log10_mb4,4,10,50,29.975,113.29,72308.5,578468,19.216,13.34,8.45,2.77302,2.77302,0.1534,true,MB4 LOG_FREQ=10 (95.3% of 108ms interconnect floor)
+v10_dka_v2_mb8_log10,8,10,20,36.061,186.11,88031.9,704255,23.395,16.24,14.75,3.12130,3.12130,NA_diff_mb,true,MB8 throughput ceiling (100% NCCL overlapped)
+v10_dka_v2_mb12_log10,12,10,20,39.203,275.87,89085.6,712685,23.675,16.44,21.55,3.07238,3.07238,NA_diff_mb,true,MB12 throughput ceiling (saturated compute/memory)

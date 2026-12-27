@@ -1,0 +1,100 @@
+[env] torch=2.15.0+cu132 cuda=True device=NVIDIA RTX PRO 4500 Blackwell triton=3.9.0
+Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+WARNING:absl:Failed to load jax profiler: No module named 'jax'
+W1227 01:24:27.965000 9475 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+W1227 01:24:27.966000 9475 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+
+[test] selection_params_tile vs _selection_mask
+  OK ratio=1 realistic: docs=8 visible=490368 newest_valid=2048
+  OK ratio=1 many: docs=128 visible=23472 newest_valid=2048
+  OK ratio=2 realistic: docs=8 visible=244672 newest_valid=2040
+  OK ratio=2 many: docs=128 visible=11224 newest_valid=1920
+
+[test] SparseIndexerLoss._teacher fused vs reference
+/work/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  ratio=1 realistic pad=0: max_abs=5.960e-08 max_rel=3.182e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+    patched _teacher max_abs=5.960e-08
+  ratio=1 realistic pad=1: max_abs=5.960e-08 max_rel=3.182e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+  ratio=1 many pad=0: max_abs=5.960e-08 max_rel=2.847e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+    patched _teacher max_abs=5.960e-08
+  ratio=1 many pad=1: max_abs=5.960e-08 max_rel=2.847e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+  ratio=2 realistic pad=0: max_abs=5.960e-08 max_rel=2.939e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+    patched _teacher max_abs=5.960e-08
+  ratio=2 realistic pad=1: max_abs=5.960e-08 max_rel=2.939e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+  ratio=2 many pad=0: max_abs=5.960e-08 max_rel=3.077e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+    patched _teacher max_abs=5.960e-08
+  ratio=2 many pad=1: max_abs=5.960e-08 max_rel=3.077e-07 infmis=0 nanmis=0 nopad_abs=5.960e-08
+
+[test] inner_scores_tile vs reference score pass
+  ratio=1 realistic torch.bfloat16: max_abs=3.906e-03 max_rel=4.494e-02 bitwise_equal=1.0000 infmis=0
+  ratio=1 realistic torch.float32: max_abs=4.768e-07 max_rel=1.426e-02 bitwise_equal=0.9076 infmis=0
+  ratio=1 many torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 bitwise_equal=1.0000 infmis=0
+  ratio=1 many torch.float32: max_abs=3.576e-07 max_rel=1.426e-02 bitwise_equal=0.9956 infmis=0
+  ratio=2 realistic torch.bfloat16: max_abs=4.883e-04 max_rel=6.250e-02 bitwise_equal=1.0000 infmis=0
+  ratio=2 realistic torch.float32: max_abs=4.768e-07 max_rel=1.388e-02 bitwise_equal=0.9081 infmis=0
+  ratio=2 many torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 bitwise_equal=1.0000 infmis=0
+  ratio=2 many torch.float32: max_abs=3.576e-07 max_rel=9.634e-04 bitwise_equal=0.9958 infmis=0
+  candidate score pass: max_abs=0.000e+00 infmis=0 cand_frac=0.0151
+
+[test] InnerIndexer full forward/backward vs reference
+  FULL_nopool_r2: idx_equal=True idx_diff=0 cand_equal=True fwd_abs=0.000e+00 fwd_rel=0.000e+00 infmis=0 nanmis=0
+    grad dq torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=2.844e+00
+    grad dk torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=5.625e+00
+    grad dw torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=3.725e+01
+  FULL_nopool_r2_many: idx_equal=True idx_diff=0 cand_equal=True fwd_abs=0.000e+00 fwd_rel=0.000e+00 infmis=0 nanmis=0
+    grad dq torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=1.594e+00
+    grad dk torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=2.844e+00
+    grad dw torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=1.662e+01
+  FULL_pool_r1: idx_equal=True idx_diff=0 cand_equal=True fwd_abs=0.000e+00 fwd_rel=0.000e+00 infmis=0 nanmis=0
+    grad dq torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=3.172e+00
+    grad dk torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=4.375e+00
+    grad dw torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=4.750e+01
+  FULL_pool_r1_many: idx_equal=True idx_diff=0 cand_equal=True fwd_abs=0.000e+00 fwd_rel=0.000e+00 infmis=0 nanmis=0
+    grad dq torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=2.594e+00
+    grad dk torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=2.438e+00
+    grad dw torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=2.288e+01
+  REINDEX_pool_r1: idx_equal=True idx_diff=0 cand_equal=True fwd_abs=0.000e+00 fwd_rel=0.000e+00 infmis=0 nanmis=0
+    grad dq torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=4.094e+00
+    grad dk torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=5.656e+00
+    grad dw torch.bfloat16: max_abs=0.000e+00 max_rel=0.000e+00 infmis=0 nanmis=0 ref_absmax=3.062e+01
+
+[test] CUDA Graph capture/replay (fixed shapes, no host sync)
+  teacher graph replay diff=0.000e+00 infmis=0
+  inner graph: idx_equal=True scores_abs=0.000e+00 cand_equal=True dq_abs=0.000e+00 dk_abs=0.000e+00 dw_abs=0.000e+00
+
+[test] micro-benchmarks (reference vs tile)
+USDT:2026-12-27 01:24:31 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:31 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+/work/bench/test_tile_indexer.py:491: FutureWarning: `cuda_time_total` is deprecated. Use `device_time_total` instead.
+  kernels = [e for e in cuda_evts if getattr(e, "cuda_time_total", 0) > 0 or True]
+/work/bench/test_tile_indexer.py:492: FutureWarning: `cuda_time` is deprecated, please use `device_time` instead.
+  total_us = sum(getattr(e, "device_time", getattr(e, "cuda_time", 0)) for e in cuda_evts if e.name and not e.name.startswith("cuda"))
+USDT:2026-12-27 01:24:31 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:31 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  teacher ratio=1: ref=2808.1us (225 kernels) tile=25.5us (1 kernels) speedup=110.24x
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  teacher ratio=2: ref=3486.1us (225 kernels) tile=29.1us (1 kernels) speedup=119.67x
+  teacher step-equivalent (18xr2+20xr1): ref=118.912ms (8550 kernels) tile=1.034ms (38 kernels)
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  inner FULL_nopool_r2: ref=1218.1us (65 kernels) tile=607.1us (35 kernels) speedup=2.01x
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  inner FULL_pool_r1: ref=1472.1us (78 kernels) tile=1047.0us (48 kernels) speedup=1.41x
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 01:24:32 9475:9475 SyncActivityProfilerHandler.cpp:46] profiler_stop
+  inner REINDEX_pool_r1: ref=1279.6us (68 kernels) tile=607.3us (35 kernels) speedup=2.11x
+  inner step-equivalent (3xr2FULL + 1xr1FULLpool + 4xr1REINDEX): ref=10.245ms tile=5.298ms speedup=1.93x
+RESULTS_JSON={"teacher_r1": {"ref_us": 2808.0831909179688, "tile_us": 25.471360683441162, "ref_kernels": 225, "tile_kernels": 1}, "teacher_r2": {"ref_us": 3486.1343383789062, "tile_us": 29.13088083267212, "ref_kernels": 225, "tile_kernels": 1}, "teacher_step": {"ref_ms": 118.91208190917969, "tile_ms": 1.0337830686569214}, "inner_FULL_nopool_r2": {"ref_us": 1218.1327819824219, "tile_us": 607.0799827575684, "ref_kernels": 65, "tile_kernels": 35}, "inner_FULL_pool_r1": {"ref_us": 1472.1232414245605, "tile_us": 1047.049617767334, "ref_kernels": 78, "tile_kernels": 48}, "inner_REINDEX_pool_r1": {"ref_us": 1279.5984268188477, "tile_us": 607.316780090332, "ref_kernels": 68, "tile_kernels": 35}, "inner_step": {"ref_ms": 10.244915294647218, "tile_ms": 5.297556686401368}}
+
+ALL TILE INDEXER TESTS PASSED

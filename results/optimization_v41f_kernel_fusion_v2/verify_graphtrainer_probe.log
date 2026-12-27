@@ -1,0 +1,8 @@
+Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+PROBE dispatch_ok impl=reference tail_zero_lengths=4 fixed_len=7 out_diff=0.000e+00
+PROBE return_aux_make_fx_ok nodes=108 outputs=3
+WARNING:absl:Failed to load jax profiler: No module named 'jax'
+W1227 01:17:48.463000 3810 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+W1227 01:17:48.464000 3810 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+PROBE fixed_metadata_v41_config_ok ratios=0,1,2
+PROBE_ALL_OK

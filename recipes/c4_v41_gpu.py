@@ -596,8 +596,16 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
                 fullgraph=os.environ.get("BLOCK_COMPILE_FULLGRAPH", "1") == "1",
             ),
         )
-    if os.environ.get("MHC_BACKEND", "compiled") == "tile":
+    mhc_backend = os.environ.get("MHC_BACKEND", "compiled")
+    if mhc_backend == "tile":
         _install_tile_mhc()
+    elif mhc_backend == "tile_opt":
+        tk_root = os.environ.get("TILE_KERNELS_ROOT", "/work/TileKernels")
+        if tk_root not in sys.path:
+            sys.path.insert(0, tk_root)
+        from recipes.v41_tile_mhc_opt import install_tile_mhc_opt
+
+        install_tile_mhc_opt()
     if os.environ.get("MOE_REORDER", "") == "nonzero":
         _install_moe_reorder_nonzero()
     if os.environ.get("MOE_REORDER", "") == "compile":
@@ -606,8 +614,21 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
         _install_tile_moe_gate()
     if os.environ.get("FIXED_ATTN_METADATA", "0") == "1":
         _install_fixed_attention_metadata()
-    if os.environ.get("MOE_LINEAR", "") == "dense":
+    moe_linear = os.environ.get("MOE_LINEAR", "")
+    if moe_linear == "dense":
         _install_dense_grouped_linear()
+    elif moe_linear == "dg":
+        from recipes.v41_grouped_dg import install_grouped_linear_dg
+
+        install_grouped_linear_dg()
+    elif moe_linear == "mega":
+        from recipes.v41_moe_mega import install_v41_moe_mega
+
+        install_v41_moe_mega()
+    if os.environ.get("ATTN_SM120", "0") == "1":
+        from recipes.v41_attn_sm120 import install_v41_attn_sm120
+
+        install_v41_attn_sm120()
     if os.environ.get("COMPILE_HCPRE", "0") == "1":
         _install_functional_hcpre()
     if os.environ.get("COMPILE_HCPOST", "0") == "1":
@@ -638,6 +659,21 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
         from torchtitan.models.deepseek_v4.compressor import SparseIndexerLoss
         for _, cfg, _, _ in model_config.traverse(SparseIndexerLoss.Config):
             cfg.chunk_size = chunk
+    tile_indexer = os.environ.get("TILE_INDEXER", "0")
+    if tile_indexer == "1":
+        from recipes.v41_tile_indexer import install_v41_tile_indexer
+
+        install_v41_tile_indexer(
+            tile_teacher=os.environ.get("TILE_INDEXER_TEACHER", "1") == "1",
+            tile_inner=os.environ.get("TILE_INDEXER_INNER", "1") == "1",
+        )
+    elif tile_indexer in ("tc", "2"):
+        from recipes.v41_tile_indexer_tc import install_v41_tile_indexer_tc
+
+        install_v41_tile_indexer_tc(
+            tile_teacher=os.environ.get("TILE_INDEXER_TEACHER", "1") == "1",
+            tile_inner=os.environ.get("TILE_INDEXER_INNER", "1") == "1",
+        )
     alignment = compression_alignment(model_config.compress_ratios)
     loss_config = CrossEntropyLoss.Config(
         global_vocab_size=decoder_vocab_size(model_config),
@@ -678,6 +714,7 @@ def deepseek_v4_1_100m_c4_gpu() -> Trainer.Config:
             read_options=_grain_read_options(),
         ),
         optim=Optim.Config(
+            enable_cuda_graph=os.environ.get("OPTIM_CUDA_GRAPH", "0") == "1",
             optimizer=OptimizersContainer.Config(
                 optimizers=[
                     AdamW.Config(

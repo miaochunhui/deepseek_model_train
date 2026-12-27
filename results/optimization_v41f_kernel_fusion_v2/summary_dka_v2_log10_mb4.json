@@ -1,0 +1,101 @@
+{
+  "name": "dka_v2_log10_mb4",
+  "description": "DKA v2 full stack MB=4 LOG_FREQ=10 steady-state (near 108ms physical interconnect floor)",
+  "model": {
+    "total_parameters": 99867024,
+    "active_parameters": 44292496,
+    "variant": "base40_v32k"
+  },
+  "run": {
+    "steps": 50,
+    "tokens_per_rank_step": 8192,
+    "global_tokens_per_step": 65536,
+    "total_tokens_global": 3276800,
+    "start_time": "2026-12-27 03:25:52,971",
+    "end_time": "2026-12-27 03:26:22,946",
+    "training_window_s": 29.975,
+    "first_step_s": 20.596,
+    "steady_step_ms_median": 113.29,
+    "steady_step_ms_mean": 116.23,
+    "steady_forward_backward_ms_median": 4.2,
+    "steady_tps_per_rank_median": 72308.5,
+    "steady_global_tps_median": 578468.0,
+    "steady_tflops_per_rank_median": 19.216,
+    "pct_rtx144p0": 13.34,
+    "memory_max_gib": 8.45,
+    "first_loss": 10.84535,
+    "last_loss": 2.77302,
+    "min_loss": 2.77302,
+    "min_loss_step": 50,
+    "last_grad_norm": 0.2249,
+    "cuda_graph_captured": true
+  },
+  "logged_metric_rows": [
+    {
+      "ts": "2026-12-27 03:26:13,566",
+      "step": 1,
+      "loss": 10.84535,
+      "grad_norm": 2.4514,
+      "memory_gib": 7.6,
+      "memory_pct": 24.22,
+      "tps": 398,
+      "tflops": 0.12,
+      "mfu_pct": 0.04
+    },
+    {
+      "ts": "2026-12-27 03:26:16,285",
+      "step": 10,
+      "loss": 4.80103,
+      "grad_norm": 2.4161,
+      "memory_gib": 8.45,
+      "memory_pct": 26.94,
+      "tps": 27133,
+      "tflops": 7.96,
+      "mfu_pct": 2.55
+    },
+    {
+      "ts": "2026-12-27 03:26:17,431",
+      "step": 20,
+      "loss": 3.07186,
+      "grad_norm": 0.7413,
+      "memory_gib": 8.45,
+      "memory_pct": 26.94,
+      "tps": 71559,
+      "tflops": 20.99,
+      "mfu_pct": 6.73
+    },
+    {
+      "ts": "2026-12-27 03:26:18,581",
+      "step": 30,
+      "loss": 2.83906,
+      "grad_norm": 0.4572,
+      "memory_gib": 8.45,
+      "memory_pct": 26.94,
+      "tps": 71300,
+      "tflops": 20.91,
+      "mfu_pct": 6.7
+    },
+    {
+      "ts": "2026-12-27 03:26:19,737",
+      "step": 40,
+      "loss": 2.83316,
+      "grad_norm": 0.3267,
+      "memory_gib": 8.45,
+      "memory_pct": 26.94,
+      "tps": 70898,
+      "tflops": 20.79,
+      "mfu_pct": 6.66
+    },
+    {
+      "ts": "2026-12-27 03:26:20,946",
+      "step": 50,
+      "loss": 2.77302,
+      "grad_norm": 0.2249,
+      "memory_gib": 8.45,
+      "memory_pct": 26.94,
+      "tps": 67866,
+      "tflops": 19.9,
+      "mfu_pct": 6.38
+    }
+  ]
+}

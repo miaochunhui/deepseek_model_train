@@ -1,0 +1,44 @@
+{
+  "device": "NVIDIA RTX PRO 4500 Blackwell",
+  "compute_capability": "12.0 (SM120 workstation, no GeForce FP32-accum halving)",
+  "driver_version": "595.84",
+  "gpus_per_node": 8,
+  "topology": "PCIe 5.0 PXB/PIX, single NUMA 0, no NVLink, NCCL_P2P_DISABLE=1",
+  "sm_count": 82,
+  "l2_cache_mib": 64,
+  "memory_total_mib": 32623,
+  "smem_per_sm_bytes": 102400,
+  "smem_optin_per_block_bytes": 101376,
+  "regs_per_sm": 65536,
+  "tdp_w": 200,
+  "clocks_mhz": {
+    "cuda_attr_max_sm": 2407.0,
+    "nvidia_smi_max_sm": 3090,
+    "observed_training_sm": "2400-2865",
+    "max_memory": 14001,
+    "observed_p2_memory": 13365
+  },
+  "observed_training_power_w": "32-101 (not power-capped or thermal-throttled)",
+  "measured_peaks": {
+    "bf16_fp32acc_theoretical_2407mhz_tflops": 202.11,
+    "bf16_fp32acc_theoretical_2790mhz_tflops": 234.27,
+    "bf16_gemm_8192_cublas_sustained_tflops": 144.03,
+    "gddr7_readonly_bw_gbs_256mb": 736.7,
+    "gddr7_copy_1to1_bw_gbs_256mb": 703.4,
+    "nccl_8gpu_shm_200mb_allreduce_ms": {
+      "42_buckets_4p8mb": 68.99,
+      "8_buckets_25mb": 69.85,
+      "1_bucket_200mb": 73.73,
+      "peak_busbw_gbs": 5.07
+    }
+  },
+  "base40_mb4_physical_floor_ms": {
+    "forward_compute_measured_ms": 33.7,
+    "backward_compute_measured_ms": 48.0,
+    "nccl_200mb_allreduce_floor_ms": 69.0,
+    "optimizer_cuda_graph_ms": 5.3,
+    "total_interconnect_limited_floor_ms": 108.0,
+    "measured_steady_logfreq10_ms": 113.29,
+    "floor_attainment_pct": 95.3
+  }
+}

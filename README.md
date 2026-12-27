@@ -142,6 +142,28 @@
 - **未完成/受阻**：整块编译根因已定位（`_apply_compile_v4_1` 对 EP=1 也强制 fullgraph=False 导致 40 block 各自重编译；8×32 compile threads 超卖；gather_attn autograd 阻断），已 patch `fullgraph` 策略与 `TORCHINDUCTOR_COMPILE_THREADS=2`（未重新做 200s+ block_compile 计时）；GraphTrainer 需专用模型类/可追踪 gather_attn 等，本轮用内置 forward_backward CUDA Graph 代替；Attention 沿用既有 fused Triton gather_attn，Indexer 仅完成 profile 与 chunk 消融（chunk8192 无收益），完整 indexer 内核融合与 DeepGEMM masked grouped MoE 留作下一步。
 - 复现：`bash scripts/run_train_v41_fused_8gpu.sh`（默认 `MHC_BACKEND=tile MHC_PRENORM=deepgemm MOE_GATE=tile MOE_REORDER=compile MOE_LINEAR=dense FIXED_ATTN_METADATA=1 DISABLE_CUDA_GRAPHS=0 TRAIN_STEPS=93`）；证据：`results/optimization_v41f_kernel_fusion/`（README、summary/metrics/logs/structured logs、验证输出、两份 profile trace、消融 CSV）。需预热 TileLang/DeepGEMM/inductor/triton 缓存。
 
+### 2.8 全部遗留项闭合 + SM120 物理上限内核重写（`results/optimization_v41f_kernel_fusion_v2/`）
+
+在完全固定的 `base40_v32k` 模型、数据、优化器与恒定学习率下，先后补齐 2.7 全部四项遗留内容（真分组 BF16 MoE、Indexer 融合、40 层整块编译实测、GraphTrainer 最小与外层图捕获实测），再按硬件物理上限（SOL）与时间线剖析对 mHC 反向、Tensor Core 在线 Top-K Indexer、MoE 数据流、SM120 稀疏注意力与优化器图捕获进行第二轮重写，全面替代稠密 MoE 权宜方案：
+
+| 阶段（固定 40 层 `base40_v32k`，8×RTX PRO 4500） | 1 分钟步数 / 窗口 | 稳态单步中位 | 稳态 tps/rank（全局） | 活跃 TFLOPs/卡（占 144TF） | 峰值显存 | 1 分钟末 loss（最低） | 48 步最大相对差 |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| 基线 reference/eager MB=1（`8adc821`） | 40 步 / 62.114 s | 1,201.46 ms | 1,704.6（13,637） | 0.453（0.31%） | 9.93 GiB | 2.85308（2.77077） | 参考（MB=1） |
+| v8 局部编译 MB=4（`8adc821`） | 48 步 / 62.636 s | 799.55 ms | 10,245.8（81,966） | 2.723（1.89%） | 12.81 GiB | 2.76429（2.75950） | 参考（MB=4） |
+| v9 融合 + 稠密 MoE + CG（`093c933`） | 93 步 / 60.619 s | 384.18 ms | 21,323.3（170,587） | 5.667（3.93%） | 11.19 GiB | 2.72976（2.70461） | 0.364%（43.65 s） |
+| **本轮公平 1 分钟主方案（MB=4，LF=1）** | **264 步 / 60.477 s** | **136.40 ms** | **60,057.8（480,462）** | **15.961（11.08%）** | **8.45 GiB** | **2.23078（2.22107）** | **0.1534%（30.67 s）** |
+| **本轮去日志同步稳态（MB=4，LF=10）** | 50 步 / 29.975 s | **113.29 ms** | **72,308.5（578,468）** | **19.216（13.34%）** | **8.45 GiB** | — | 达 108 ms 通信下界 95.3% |
+| **本轮大微批吞吐上限（MB=8 / 12，LF=10）** | 20 步 | **186.11 / 275.87 ms** | **88,032 / 89,086（704k / 713k）** | **23.40 / 23.68（16.2% / 16.4%）** | **14.75 / 21.55 GiB** | — | 通信 100% 掩盖 |
+
+- **四大核心重写（均过冷 L2 `AAAA BBBB`、30× 逐位重复与 CUDA Graph 零差验收）**：
+  - **MoE Mega 数据流（`recipes/v41_moe_mega.py`，含前驱 `recipes/v41_grouped_dg.py`）**：O(N) 8 专家计数重排直接写入 DeepGEMM SM120 对齐布局，`w13 → SwiGLU → w2` 全程驻留，单层前反向 964.24→**211.34 us（4.56×，SOL 39.1%@234TF / 63.5%@144TF）**。
+  - **mHC 反向融合与寄存器 Sinkhorn（`recipes/v41_tile_mhc_opt.py`）**：单核合并 `x` 读取、GEMM、`addcmul` 与 `apply_mix_bwd`（HBM 流量降 11×），Sinkhorn 全寄存器 20 迭代无 SMEM；HcPre 反向 418.24→**69.89 us（5.98×，SOL 81.0% @ 703.4 GB/s）**、Sinkhorn 反向 38.79→**6.12 us（6.33×）**。
+  - **Tensor Core 在线 Top-K Indexer（`recipes/v41_tile_indexer_tc.py`，含前驱 `recipes/v41_tile_indexer.py`）**：SM120 BF16 Tensor Core `tl.dot` 融合 Triton 3.9 `tl.topk` 寄存器内在线 Top-32，消除 134 MiB `scores_BLN` 写回与 `mbtopk`，step 等效耗时 86.43 ms→**0.551 ms（156.8× ref，38.9× v1）**，REINDEX **14.4 us（67.2% 带宽 SOL）**。
+  - **SM120 稀疏注意力 + 优化器图捕获（`recipes/v41_attn_sm120.py`）**：重写含 93.75% 补零的 `attn_gym` 稀疏 KV 反向核，全反向 430.9→**130.0 us（3.31×）**；开启 `Optim.Config(enable_cuda_graph=True)` 与 `NUM_PREFETCH_MICROBATCHES=8`。
+- **物理瓶颈实证**：最终剖析（`profile_dka_v2_rank0_trace.json.gz`）显示 40 层全部计算并集已压至 **86.44 ms**（前向 33.7 ms + 反向 48.0 ms + 优化器 5.3 ms），8 卡 `NCCL_P2P_DISABLE=1` 200 MB AllReduce 物理下界实测 **68.99 ms**（busbw 5.07 GB/s），MB=4 反向正式受限于节点通信下界；`LOG_FREQ=10` 稳态 **113.29 ms** 达 108 ms 下界的 **95.3%**；增至 MB=8/12 后通信 100% 重叠掩盖，达到 **89,086 tps/rank（全局 712.7k tps，23.68 TF/卡）**。
+- **整块编译与 GraphTrainer 闭合验证**：`scripts/patch_v41_block_compile.py` 修复 `gather_attn` 重复张量与环境变量后，40 层整块编译冷 224.8 s / 暖 66.1 s、稳态 336 ms（5 步 loss 最大差 0.041）；`recipes/c4_v41_graphtrainer.py` 跑通上游 `GraphTrainer` FX 追踪（2.175 s）与外层 CUDA Graph（1.882 s，6 步 loss 最大差 0.00116，受 `V41_ATTN_IMPL=reference` 限制）。
+- **复现与测试**：`bash scripts/run_train_v41_fused_8gpu.sh`（默认即本轮 DKA v2 264 步配置，已实测 `rc=0`）；可复用测试脚本位于 `tests/`；完整证据位于 `results/optimization_v41f_kernel_fusion_v2/`。
+
 DeepSeek GitHub 算子评估（详见 `results/optimization_8gpu/deepseek_kernels/README.md`）：拉取 DeepGEMM/FlashMLA/DeepEP/TileKernels/DeepSelect；**DeepGEMM `nv_dev`（`7292e7b`）新增 SM120 支持**，在 RTX PRO 4500 上 dense BF16 GEMM 1.05–1.16× 于 PyTorch/cuBLAS（8192³ 143.8 TFLOPS），grouped BF16 N=512 1.19×（N=256 持平）；FlashMLA/DeepSelect 仅 SM100/103、DeepEP 需 NVLink，均不适用；TileKernels 经 TileLang 可在 SM120 运行（Sinkhorn fwd 0.034 ms、HcPost fwd+bwd 1.054 vs 1.531 ms、HcPre 自建 autograd 6.185 vs 编译版 5.599 ms），因 forward-only/对齐/依赖与 JIT 冷启动成本本轮未合入训练配方。
 
 ## 3. 目录

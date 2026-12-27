@@ -1,0 +1,271 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[rank0]:Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+[rank0]:WARNING:absl:Failed to load jax profiler: No module named 'jax'
+[rank0]:[titan] 2026-12-27 01:18:17,309 - __main__ - INFO - torchtitan version: 0.4.0 (0.0.0 means __version__ is not defined correctly).
+[rank0]:[titan] 2026-12-27 01:18:17,312 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - [PATCH] MetricsProcessor.log -> patched_log
+[rank0]:[titan] 2026-12-27 01:18:17,312 - torchtitan_npu.patches.torchtitan.components.optimizer - INFO - [PATCH] OptimizersContainer save/load -> replica-dedup layout contexts (upstream #4411)
+[rank0]:[titan] 2026-12-27 01:18:17,334 - torchtitan_npu.patches.torchtitan.config.loader - INFO - [PATCH] ConfigLoader.load --print-config -> format_config (upstream #6290)
+[rank0]:[titan] 2026-12-27 01:18:17,334 - torchtitan_npu.patches.torchtitan.config.override - INFO - [PATCH] torchtitan.config.apply_overrides -> grouped folded logs (upstream #6180, #6315)
+[rank0]:[titan] 2026-12-27 01:18:17,335 - torchtitan_npu.patches.torchtitan.trainer - INFO - [PATCH] Trainer.Config.maybe_log -> patched_maybe_log (upstream #6290)
+[rank0]:W1227 01:18:17.402000 4122 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+[rank0]:W1227 01:18:17.403000 4122 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+[rank0]:[titan] 2026-12-27 01:18:17,564 - torchtitan.observability.structured_logger.jsonl_handler - INFO - Structured logging -> JSONL: /work/bench/gt_out_gt1/structured_logs/training.global_rank_0.20261227-011817-LS8AOE.jsonl
+[rank0]:[titan] 2026-12-27 01:18:17,981 - torchtitan.distributed.utils - WARNING - TORCH_NCCL_ASYNC_ERROR_HANDLING=1 will be overridden to 3.
+[rank0]:[titan] 2026-12-27 01:18:19,011 - torchtitan.tools.garbage_collector - INFO - [GC] Initial GC collection took 0.00 seconds
+[rank0]:[titan] 2026-12-27 01:18:19,011 - torchtitan.distributed.parallelism_context - INFO - Building device mesh with parallelism: pp=1, dp_replicate=8, dp_shard=1, cp=1, tp=1, ep=1
+[rank0]:[titan] 2026-12-27 01:18:19,143 - torchtitan.distributed.parallelism_context - INFO - Successfully created meshes with active axes: ['loss', 'dp_replicate', 'dp']
+[rank0]:[titan] 2026-12-27 01:18:19,145 - torchtitan.observability.metrics - INFO - CUDA capacity: NVIDIA RTX PRO 4500 Blackwell with 31.37GiB memory
+[rank0]:[titan] 2026-12-27 01:18:19,182 - torchtitan.trainer - INFO - Saved job configs to /work/bench/gt_out_gt1/job_config.json
+[rank0]:[titan] 2026-12-27 01:18:19,203 - torchtitan.observability.metrics - INFO - TensorBoard logging enabled. Logs will be saved at /work/bench/gt_out_gt1/tb/20261227-0118
+[rank0]:[titan] 2026-12-27 01:18:19,204 - torchtitan.tools.utils - WARNING - Error running lspci: [Errno 2] No such file or directory: 'lspci', fallback to use device_name
+[rank0]:[titan] 2026-12-27 01:18:19,204 - torchtitan.tools.utils - WARNING - Peak flops undefined for: NVIDIA RTX PRO 4500 Blackwell, fallback to A100
+[rank0]:[titan] 2026-12-27 01:18:19,204 - torchtitan.components.tokenizer - INFO - Loading tokenizer from tokenizer.json
+[rank0]:[titan] 2026-12-27 01:18:19,668 - torchtitan.models.common.flops - INFO - Total parameter count: 99,867,024, active parameters: 44,292,496
+[rank0]:[titan] 2026-12-27 01:18:20,137 - torchtitan.experiments.graph_trainer.common_utils - INFO - Applied Data Parallel (simple_fsdp) (dp mode=replicate) to the model
+[rank0]:[titan] 2026-12-27 01:18:20,153 - torchtitan.experiments.graph_trainer.compile - INFO - Graph capture will happen at training time
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257] Failed to apply NUMA binding for input={'device_index': 0, 'numa_options': {'affinity_mode': <AffinityMode.NODE: 'node'>, 'should_fall_back_if_binding_fails': True}}
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257] Traceback (most recent call last):
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 214, in _maybe_apply_numa_binding_to_current_process
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]     logical_cpu_indices = _get_validated_logical_cpus_to_bind_to(
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 277, in _get_validated_logical_cpus_to_bind_to
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]     _raise_if_binding_invalid(logical_cpu_indices=logical_cpu_indices)
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 286, in _raise_if_binding_invalid
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257]     raise RuntimeError("numactl CLI is required for NUMA binding")
+[rank0]:[rank0]:E1227 01:18:20.898000 4122 torch/numa/binding.py:257] RuntimeError: numactl CLI is required for NUMA binding
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259] Continuing executing without applying NUMA binding, despite exception Traceback (most recent call last):
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 214, in _maybe_apply_numa_binding_to_current_process
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]     logical_cpu_indices = _get_validated_logical_cpus_to_bind_to(
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 277, in _get_validated_logical_cpus_to_bind_to
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]     _raise_if_binding_invalid(logical_cpu_indices=logical_cpu_indices)
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]   File "/work/venv/lib/python3.12/site-packages/torch/numa/binding.py", line 286, in _raise_if_binding_invalid
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259]     raise RuntimeError("numactl CLI is required for NUMA binding")
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259] RuntimeError: numactl CLI is required for NUMA binding
+[rank0]:[rank0]:W1227 01:18:20.899000 4122 torch/numa/binding.py:259] 
+[rank0]:[titan] 2026-12-27 01:18:20,880 - torchtitan.training_engine - INFO - Model GraphTrainerDeepSeekV41Model.Config size: 99,867,024 total parameters
+[rank0]:[titan] 2026-12-27 01:18:20,888 - torchtitan.components.optim.optimizer - INFO - Optimizer AdamW (model_part=0): 878 params [.*] {'lr': 0.0008, 'betas': (0.9, 0.95), 'eps': 1e-08, 'weight_decay': 0.1, 'foreach': None, 'fused': True}
+[rank0]:[titan] 2026-12-27 01:18:20,899 - torchtitan.distributed.offloading - INFO - NUMA binding applied for GPU 0
+[rank0]:[titan] 2026-12-27 01:18:20,899 - torchtitan.trainer - INFO - Peak FLOPS used for computing MFU: 3.120e+14
+[rank0]:[titan] 2026-12-27 01:18:20,899 - torchtitan.trainer - INFO - CUDA memory usage for model: 0.51GiB(1.64%)
+[rank0]:[titan] 2026-12-27 01:18:20,899 - torchtitan.trainer - INFO - Trainer is initialized with 8192 tokens per DP rank, 65536 tokens per train step, gradient accumulation steps 1, maximum context length 2048, total steps 6 (warmup 2)
+[rank0]:[titan] 2026-12-27 01:18:20,899 - torchtitan.trainer - INFO - Training starts at step 1
+[rank0]:[titan] 2026-12-27 01:19:20,847 - torchtitan.experiments.graph_trainer.passes - INFO - Applying 11 graph passes:
+[rank0]:  1. remove_parameter_gradient_markers_pass
+[rank0]:  2. eliminate_dead_code_pass
+[rank0]:  3. canonicalize_graph_pass
+[rank0]:  4. deduplicate_fsdp_unshard_chains_pass
+[rank0]:  5. tag_with_memory_policy_pass
+[rank0]:  6. apply_cpu_offload_pass
+[rank0]:  7. selective_activation_remat_pass
+[rank0]:  8. apply_paged_stash_pass
+[rank0]:  9. joint_transformer_block_bucketing_reordering_pass
+[rank0]:  10. annotate_flex_attention_for_regional_inductor_pass
+[rank0]:  11. regional_inductor_pass
+[rank0]:[titan] 2026-12-27 01:19:26,919 - torchtitan.experiments.graph_trainer.passes - INFO - Pass remove_parameter_gradient_markers_pass took 2.956s
+[rank0]:[titan] 2026-12-27 01:19:26,940 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [remove_parameter_gradient_markers_pass] graph diff:
+[rank0]:  nodes: 86606 -> 85728 (-878)
+[rank0]:  op changes:
+[rank0]:      alias.default: 2752 -> 1874 (-878)
+[rank0]:[titan] 2026-12-27 01:19:30,045 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Eliminated dead code from the graph
+[rank0]:[titan] 2026-12-27 01:19:30,045 - torchtitan.experiments.graph_trainer.passes - INFO - Pass eliminate_dead_code_pass took 3.086s
+[rank0]:[titan] 2026-12-27 01:19:30,064 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [eliminate_dead_code_pass] graph diff:
+[rank0]:  nodes: 85728 -> 84805 (-923)
+[rank0]:  op changes:
+[rank0]:      _assert_async.msg: 136 -> 0 (-136)
+[rank0]:      _to_copy.default: 4796 -> 4716 (-80)
+[rank0]:      add.Tensor: 8367 -> 8359 (-8)
+[rank0]:      alias.default: 1874 -> 1769 (-105)
+[rank0]:      all.default: 136 -> 0 (-136)
+[rank0]:      getitem: 1392 -> 1296 (-96)
+[rank0]:      gt.Tensor: 8 -> 1 (-7)
+[rank0]:      index_select.default: 48 -> 32 (-16)
+[rank0]:      le.Scalar: 136 -> 0 (-136)
+[rank0]:      logsumexp.default: 40 -> 38 (-2)
+[rank0]:      scalar_tensor.default: 528 -> 526 (-2)
+[rank0]:      select.int: 281 -> 279 (-2)
+[rank0]:      slice.Tensor: 1276 -> 1274 (-2)
+[rank0]:      squeeze.dim: 839 -> 837 (-2)
+[rank0]:      sub.Tensor: 424 -> 409 (-15)
+[rank0]:      unsqueeze.default: 1968 -> 1952 (-16)
+[rank0]:      view.default: 8745 -> 8585 (-160)
+[rank0]:      where.self: 528 -> 526 (-2)
+[rank0]:[titan] 2026-12-27 01:19:32,892 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Removed 5310 identity view/reshape node(s) from the graph
+[rank0]:[titan] 2026-12-27 01:19:35,488 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Removed 1024 back-to-back transpose node(s) from the graph
+[rank0]:[titan] 2026-12-27 01:19:35,509 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Removed 118 identity slice node(s)
+[rank0]:[titan] 2026-12-27 01:19:40,689 - torchtitan.experiments.graph_trainer.remove_noop_passes - INFO - Normalized 3435 view op(s) to reshape
+[rank0]:[titan] 2026-12-27 01:19:40,690 - torchtitan.experiments.graph_trainer.passes - INFO - Pass canonicalize_graph_pass took 10.606s
+[rank0]:[titan] 2026-12-27 01:19:40,707 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [canonicalize_graph_pass] graph diff:
+[rank0]:  nodes: 84805 -> 78353 (-6452)
+[rank0]:  op changes:
+[rank0]:      _unsafe_view.default: 160 -> 0 (-160)
+[rank0]:      reshape.default: 0 -> 3435 (+3435)
+[rank0]:      slice.Tensor: 1274 -> 1156 (-118)
+[rank0]:      t.default: 1720 -> 696 (-1024)
+[rank0]:      view.default: 8585 -> 0 (-8585)
+[rank0]:[titan] 2026-12-27 01:19:40,756 - torchtitan.experiments.graph_trainer.passes - INFO - Pass deduplicate_fsdp_unshard_chains_pass took 0.032s
+[rank0]:[titan] 2026-12-27 01:19:40,775 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [deduplicate_fsdp_unshard_chains_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO - Applied selective activation checkpointing (SAC) graph pass.
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Forced 142 nodes to MUST_SAVE at layer boundaries
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer non-layer: 41 MUST_SAVE, 15 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 0: 6 MUST_SAVE, 592 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 1: 6 MUST_SAVE, 592 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 2: 10 MUST_SAVE, 834 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 3: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 4: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 5: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 6: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 7: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 8: 10 MUST_SAVE, 834 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 9: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 10: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 11: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,489 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 12: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 13: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 14: 10 MUST_SAVE, 834 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 15: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 16: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 17: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 18: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 19: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 20: 14 MUST_SAVE, 837 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 21: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 22: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 23: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 24: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 25: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 26: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 27: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 28: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 29: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 30: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 31: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 32: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 33: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 34: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 35: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 36: 9 MUST_SAVE, 778 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 37: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 38: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,490 - torchtitan.experiments.graph_trainer.memory_policy - INFO -   Layer 39: 7 MUST_SAVE, 682 RECOMPUTE
+[rank0]:[titan] 2026-12-27 01:19:43,703 - torchtitan.experiments.graph_trainer.passes - INFO - Pass tag_with_memory_policy_pass took 2.911s
+[rank0]:[titan] 2026-12-27 01:19:43,722 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [tag_with_memory_policy_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:19:43,757 - torchtitan.experiments.graph_trainer.passes - INFO - Pass apply_cpu_offload_pass took 0.018s
+[rank0]:[titan] 2026-12-27 01:19:43,772 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [apply_cpu_offload_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:19:53,360 - torchtitan.experiments.graph_trainer.passes - INFO - Pass selective_activation_remat_pass took 9.571s
+[rank0]:[titan] 2026-12-27 01:19:53,383 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [selective_activation_remat_pass] graph diff:
+[rank0]:  nodes: 78353 -> 104690 (+26337)
+[rank0]:  op changes:
+[rank0]:      _conj.default: 176 -> 216 (+40)
+[rank0]:      _fused_rms_norm.default: 169 -> 338 (+169)
+[rank0]:      _grouped_mm.default: 240 -> 320 (+80)
+[rank0]:      _log_softmax.default: 39 -> 77 (+38)
+[rank0]:      _softmax.default: 43 -> 86 (+43)
+[rank0]:      _to_copy.default: 4716 -> 6259 (+1543)
+[rank0]:      abs.default: 38 -> 76 (+38)
+[rank0]:      add.Tensor: 8359 -> 12363 (+4004)
+[rank0]:      alias.default: 1769 -> 1979 (+210)
+[rank0]:      all.dim: 40 -> 80 (+40)
+[rank0]:      amax.default: 81 -> 161 (+80)
+[rank0]:      any.dim: 38 -> 76 (+38)
+[rank0]:      arange.default: 223 -> 429 (+206)
+[rank0]:      bitwise_and.Tensor: 205 -> 361 (+156)
+[rank0]:      bitwise_not.default: 358 -> 664 (+306)
+[rank0]:      bmm.default: 430 -> 596 (+166)
+[rank0]:      cat.default: 494 -> 823 (+329)
+[rank0]:      clamp.default: 200 -> 400 (+200)
+[rank0]:      clamp_min.default: 162 -> 324 (+162)
+[rank0]:      clone.default: 257 -> 337 (+80)
+[rank0]:      constant_pad_nd.default: 38 -> 76 (+38)
+[rank0]:      cumsum.default: 78 -> 156 (+78)
+[rank0]:      deterministic_scatter_add.default: 40 -> 80 (+40)
+[rank0]:      div.Tensor: 13234 -> 16588 (+3354)
+[rank0]:      empty.memory_format: 2 -> 4 (+2)
+[rank0]:      eq.Tensor: 119 -> 157 (+38)
+[rank0]:      exp.default: 118 -> 236 (+118)
+[rank0]:      expand.default: 3811 -> 4091 (+280)
+[rank0]:      floor_divide.default: 87 -> 165 (+78)
+[rank0]:      gather.default: 88 -> 128 (+40)
+[rank0]:      ge.Scalar: 118 -> 236 (+118)
+[rank0]:      ge.Tensor: 48 -> 88 (+40)
+[rank0]:      getitem: 1296 -> 1943 (+647)
+[rank0]:      index.Tensor: 460 -> 920 (+460)
+[rank0]:      index_select.default: 32 -> 40 (+8)
+[rank0]:      isneginf.default: 40 -> 80 (+40)
+[rank0]:      logsumexp.default: 38 -> 76 (+38)
+[rank0]:      lt.Scalar: 206 -> 252 (+46)
+[rank0]:      lt.Tensor: 48 -> 88 (+40)
+[rank0]:      masked_fill.Scalar: 489 -> 757 (+268)
+[rank0]:      mean.dim: 80 -> 160 (+80)
+[rank0]:      mm.default: 1064 -> 1411 (+347)
+[rank0]:      mm.dtype: 160 -> 200 (+40)
+[rank0]:      mul.Tensor: 6593 -> 7648 (+1055)
+[rank0]:      ne.Scalar: 38 -> 76 (+38)
+[rank0]:      new_zeros.default: 170 -> 172 (+2)
+[rank0]:      permute.default: 790 -> 1220 (+430)
+[rank0]:      pow.Tensor_Scalar: 240 -> 320 (+80)
+[rank0]:      reciprocal.default: 38 -> 76 (+38)
+[rank0]:      relu.default: 16 -> 24 (+8)
+[rank0]:      reshape.default: 3435 -> 5189 (+1754)
+[rank0]:      rsqrt.default: 80 -> 160 (+80)
+[rank0]:      scalar_tensor.default: 526 -> 764 (+238)
+[rank0]:      searchsorted.Tensor: 94 -> 180 (+86)
+[rank0]:      select.int: 279 -> 519 (+240)
+[rank0]:      sigmoid.default: 160 -> 320 (+160)
+[rank0]:      silu.default: 80 -> 160 (+80)
+[rank0]:      slice.Tensor: 1156 -> 1866 (+710)
+[rank0]:      softplus.default: 40 -> 80 (+40)
+[rank0]:      sort.stable: 40 -> 80 (+40)
+[rank0]:      split_with_sizes.default: 80 -> 160 (+80)
+[rank0]:      sqrt.default: 40 -> 80 (+40)
+[rank0]:      squeeze.dim: 837 -> 1036 (+199)
+[rank0]:      sub.Tensor: 409 -> 721 (+312)
+[rank0]:      sum.default: 278 -> 316 (+38)
+[rank0]:      sum.dim_IntList: 7785 -> 11225 (+3440)
+[rank0]:      t.default: 696 -> 1043 (+347)
+[rank0]:      topk.default: 49 -> 89 (+40)
+[rank0]:      transpose.int: 1174 -> 1532 (+358)
+[rank0]:      unbind.int: 80 -> 160 (+80)
+[rank0]:      unsqueeze.default: 1952 -> 3532 (+1580)
+[rank0]:      view_as_complex.default: 272 -> 403 (+131)
+[rank0]:      view_as_real.default: 272 -> 403 (+131)
+[rank0]:      where.self: 526 -> 764 (+238)
+[rank0]:      xlogy.Tensor: 38 -> 76 (+38)
+[rank0]:      zeros_like.default: 81 -> 121 (+40)
+[rank0]:[titan] 2026-12-27 01:19:53,418 - torchtitan.experiments.graph_trainer.passes - INFO - Pass apply_paged_stash_pass took 0.010s
+[rank0]:[titan] 2026-12-27 01:19:53,439 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [apply_paged_stash_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:20:03,976 - torchtitan.experiments.graph_trainer.fsdp_passes - INFO - FSDP reorder: 0 overlap deps across 0 target nodes
+[rank0]:[titan] 2026-12-27 01:20:07,683 - torchtitan.experiments.graph_trainer.passes - INFO - Pass joint_transformer_block_bucketing_reordering_pass took 14.222s
+[rank0]:[titan] 2026-12-27 01:20:07,708 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [joint_transformer_block_bucketing_reordering_pass] graph diff:
+[rank0]:  nodes: 104690 -> 106056 (+1366)
+[rank0]:  op changes:
+[rank0]:      all_reduce.default: 1198 -> 42 (-1156)
+[rank0]:      cat.default: 823 -> 865 (+42)
+[rank0]:      getitem: 1943 -> 3141 (+1198)
+[rank0]:      split_with_sizes.default: 160 -> 202 (+42)
+[rank0]:      view.default: 0 -> 2396 (+2396)
+[rank0]:      wait_tensor.default: 1198 -> 42 (-1156)
+[rank0]:[titan] 2026-12-27 01:20:07,788 - torchtitan.experiments.graph_trainer.passes - INFO - Pass annotate_flex_attention_for_regional_inductor_pass took 0.054s
+[rank0]:[titan] 2026-12-27 01:20:07,814 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [annotate_flex_attention_for_regional_inductor_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:20:11,296 - torchtitan.experiments.graph_trainer.passes - INFO - Pass regional_inductor_pass took 3.458s
+[rank0]:[titan] 2026-12-27 01:20:11,331 - torchtitan.experiments.graph_trainer.debug_utils - INFO - [regional_inductor_pass] graph unchanged
+[rank0]:[titan] 2026-12-27 01:20:11,332 - torchtitan.experiments.graph_trainer.passes - INFO - All 11 graph passes took 50.484s
+[rank0]:[titan] 2026-12-27 01:20:19,361 - torchtitan.observability.metrics - INFO - [31mstep:  1  [32mloss: 10.84554  [38;2;180;60;0mgrad_norm:  2.4491  [38;2;54;234;195mmemory:  5.16GiB(16.45%)  [34mtps: 69  [36mtflops: 0.02  [35mmfu: 0.01%[39m
+[rank0]:[titan] 2026-12-27 01:20:19,362 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  1  sparse_indexer_loss/mean: 0.001180
+[rank0]:[titan] 2026-12-27 01:20:19,362 - torchtitan.distributed.utils - INFO - Synchronizing and adjusting timeout for all ProcessGroups to 0:01:40
+[rank0]:[titan] 2026-12-27 01:20:21,568 - torchtitan.observability.metrics - INFO - [31mstep:  2  [32mloss:  9.37710  [38;2;180;60;0mgrad_norm:  3.1899  [38;2;54;234;195mmemory:  6.16GiB(19.63%)  [34mtps: 3,716  [36mtflops: 1.09  [35mmfu: 0.35%[39m
+[rank0]:[titan] 2026-12-27 01:20:21,568 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  2  sparse_indexer_loss/mean: 0.001101
+[rank0]:[titan] 2026-12-27 01:20:23,646 - torchtitan.observability.metrics - INFO - [31mstep:  3  [32mloss:  7.39782  [38;2;180;60;0mgrad_norm:  3.3450  [38;2;54;234;195mmemory:  6.16GiB(19.63%)  [34mtps: 3,944  [36mtflops: 1.16  [35mmfu: 0.37%[39m
+[rank0]:[titan] 2026-12-27 01:20:23,646 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  3  sparse_indexer_loss/mean: 0.000762
+[rank0]:[titan] 2026-12-27 01:20:25,825 - torchtitan.observability.metrics - INFO - [31mstep:  4  [32mloss:  6.80202  [38;2;180;60;0mgrad_norm:  3.3405  [38;2;54;234;195mmemory:  6.16GiB(19.63%)  [34mtps: 3,760  [36mtflops: 1.10  [35mmfu: 0.35%[39m
+[rank0]:[titan] 2026-12-27 01:20:25,826 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  4  sparse_indexer_loss/mean: 0.000463
+[rank0]:[titan] 2026-12-27 01:20:27,958 - torchtitan.observability.metrics - INFO - [31mstep:  5  [32mloss:  6.43590  [38;2;180;60;0mgrad_norm:  3.3751  [38;2;54;234;195mmemory:  6.16GiB(19.63%)  [34mtps: 3,843  [36mtflops: 1.13  [35mmfu: 0.36%[39m
+[rank0]:[titan] 2026-12-27 01:20:27,959 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  5  sparse_indexer_loss/mean: 0.000332
+[rank0]:[titan] 2026-12-27 01:20:30,133 - torchtitan.observability.metrics - INFO - [31mstep:  6  [32mloss:  6.07660  [38;2;180;60;0mgrad_norm:  3.3157  [38;2;54;234;195mmemory:  6.16GiB(19.63%)  [34mtps: 3,769  [36mtflops: 1.11  [35mmfu: 0.35%[39m
+[rank0]:[titan] 2026-12-27 01:20:30,133 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  6  sparse_indexer_loss/mean: 0.000298
+[rank0]:[titan] 2026-12-27 01:20:30,134 - torchtitan.trainer - INFO - Sleeping 2 seconds for other ranks to complete
+[rank0]:[titan] 2026-12-27 01:20:32,134 - torchtitan.trainer - INFO - Training completed
+[rank0]:[titan] 2026-12-27 01:20:32,972 - __main__ - INFO - Process group destroyed

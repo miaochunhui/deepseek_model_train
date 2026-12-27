@@ -1,0 +1,68 @@
+[env] torch=2.15.0+cu132 triton=3.9.0 device=NVIDIA RTX PRO 4500 Blackwell cap=(12, 0)
+
+[1] selection_params_tile vs _selection_mask
+  OK ratio=1 realistic_8192: T=8192 N=8192 visible=1961472
+  OK ratio=1 many_8192: T=8192 N=8192 visible=93488
+  OK ratio=1 single_8192: T=8192 N=8192 visible=33558528
+  OK ratio=2 realistic_8192: T=8192 N=4096 visible=978688
+  OK ratio=2 many_8192: T=8192 N=4096 visible=44696
+  OK ratio=2 single_8192: T=8192 N=4096 visible=16777216
+
+[2] Exact numerical / topk-membership equivalence (T=8192, H=8, D=32, K=32 + edge shapes)
+  FULL_nopool_r2_single8192 : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_nopool_r2_4x2048     : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_nopool_r2_32docs     : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=2.38e-07 dw=0.00e+00
+  FULL_nopool_r2_many       : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_pool_r1_single8192   : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_pool_r1_4x2048       : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_pool_r1_32docs       : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_pool_r1_many         : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_pool_r1_oddT1003     : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_nopool_r2_smallN20   : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  FULL_nopool_r2_fp32       : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=1.61e-06 dw=0.00e+00
+  FULL_pool_r1_H16D64K64    : idx_eq=True  mism=   0 cand_eq=True (0) sc_abs=0.00e+00 dq=0.00e+00 dk=0.00e+00 dw=0.00e+00
+  REINDEX_pool_r1_C4        : strict_cand_eq=True  vs_ref_vis_rows= 93.51% sc_abs=0.00e+00 dq=2.44e-04 dk=3.05e-05 dw=0.00e+00
+  REINDEX_pool_r1_C16       : strict_cand_eq=True  vs_ref_vis_rows=100.00% sc_abs=0.00e+00 dq=1.95e-03 dk=1.22e-04 dw=0.00e+00
+  round_bf16=1 vs 0 ablation: elem_match=97.22% mean_top32_score_r1=0.322418 r0=0.322415 diff=2.89e-06 (default round_bf16=True gives 100.00% exact ref match)
+
+[3] CUDA Graph capture/replay (diff=0 vs eager)
+  FULL_nopool_r2  : idx_eq=True cand_eq=True sc_diff=0.00e+00 dq_diff=0.00e+00 dk_diff=0.00e+00 dw_diff=0.00e+00
+  FULL_pool_r1    : idx_eq=True cand_eq=True sc_diff=0.00e+00 dq_diff=0.00e+00 dk_diff=0.00e+00 dw_diff=0.00e+00
+  REINDEX_pool_r1 : idx_eq=True cand_eq=True sc_diff=0.00e+00 dq_diff=0.00e+00 dk_diff=0.00e+00 dw_diff=0.00e+00
+
+[4] 30x repeatability check (T=8192, all 3 base40 modes)
+  FULL_nopool_r2  : 30/30 bitwise identical (idx, cand, scores, dq, dw); dk max_drift=0.00e+00
+  FULL_pool_r1    : 30/30 bitwise identical (idx, cand, scores, dq, dw); dk max_drift=0.00e+00
+  REINDEX_pool_r1 : 30/30 bitwise identical (idx, cand, scores, dq, dw); dk max_drift=0.00e+00
+
+[5] Cold-L2 (256MiB) AAAA BBBB Benchmarks & True SOL% (RTX PRO 4500 SM120)
+
+  --- 5A. Selection kernel cold-L2 AAAA BBBB (vs v41_tile_indexer selection) @ T=8192 ---
+  single_8192 FULL_nopool_r2  [Compute]: v1= 2226.8us tc= 143.4us (med=143.4) spd= 15.5x | T_sol(202/144)= 42.5/ 59.7us SOL= 29.7%/ 41.6% |  59.9TF  47.1GB/s
+  single_8192 FULL_pool_r1    [Compute]: v1= 5422.6us tc= 278.6us (med=278.6) spd= 19.5x | T_sol(202/144)= 85.1/119.3us SOL= 30.5%/ 42.8% |  61.7TF  25.6GB/s
+  4x2048      FULL_nopool_r2  [Compute]: v1= 2234.2us tc=  53.3us (med= 53.3) spd= 41.9x | T_sol(202/144)= 10.6/ 14.9us SOL= 19.9%/ 28.0% |  40.3TF 126.6GB/s
+  4x2048      FULL_pool_r1    [Compute]: v1= 5433.3us tc= 105.3us (med=105.5) spd= 51.6x | T_sol(202/144)= 21.3/ 29.8us SOL= 20.2%/ 28.3% |  40.8TF  67.8GB/s
+  32docs_real FULL_nopool_r2  [Memory ]: v1= 2232.9us tc=  28.5us (med= 28.7) spd= 78.4x | T_sol(202/144)=  9.2/  9.2us SOL= 32.2%/ 32.2% |  17.6TF 237.1GB/s
+  32docs_real FULL_pool_r1    [Memory ]: v1= 5431.2us tc=  50.4us (med= 51.2) spd=107.7x | T_sol(202/144)=  9.7/  9.7us SOL= 19.2%/ 19.2% |  19.9TF 141.7GB/s
+  32docs_real REINDEX_pool_r1 [Memory ]: v1= 1972.6us tc=  14.4us (med= 14.3) spd=136.6x | T_sol=  9.7us SOL= 67.2% | 494.8GB/s
+
+  --- 5B. End-to-End InnerIndexer fwd+bwd step-equiv (32docs_real_T8192) ---
+  FULL_nopool_r2   (x3): ref= 6409.4us v1= 2399.9us tc=  74.7us spd_vs_v1= 32.1x spd_vs_ref= 85.8x
+  FULL_pool_r1     (x1): ref=13293.3us v1= 5560.1us tc= 100.6us spd_vs_v1= 55.3x spd_vs_ref=132.1x
+  REINDEX_pool_r1  (x4): ref=13478.0us v1= 2170.8us tc=  56.6us spd_vs_v1= 38.4x spd_vs_ref=238.2x
+  >> STEP-EQUIV (32docs_real_T8192, 3xr2 + 1xr1pool + 4xREINDEX): ref=86.433ms v1=21.443ms tc=0.551ms (vs_v1=38.91x, vs_ref=156.84x)
+
+  --- 5B. End-to-End InnerIndexer fwd+bwd step-equiv (4x2048_T8192) ---
+  FULL_nopool_r2   (x3): ref= 6408.4us v1= 2405.9us tc= 106.4us spd_vs_v1= 22.6x spd_vs_ref= 60.2x
+  FULL_pool_r1     (x1): ref=13299.2us v1= 5570.3us tc= 155.8us spd_vs_v1= 35.8x spd_vs_ref= 85.4x
+  REINDEX_pool_r1  (x4): ref=14127.2us v1= 2183.9us tc=  57.8us spd_vs_v1= 37.8x spd_vs_ref=244.3x
+  >> STEP-EQUIV (4x2048_T8192, 3xr2 + 1xr1pool + 4xREINDEX): ref=89.033ms v1=21.524ms tc=0.706ms (vs_v1=30.47x, vs_ref=126.06x)
+
+  --- 5B. End-to-End InnerIndexer fwd+bwd step-equiv (8docs_real_T2048) ---
+  FULL_nopool_r2   (x3): ref=  559.6us v1=  234.1us tc=  32.1us spd_vs_v1=  7.3x spd_vs_ref= 17.4x
+  FULL_pool_r1     (x1): ref=  972.9us v1=  446.2us tc=  41.0us spd_vs_v1= 10.9x spd_vs_ref= 23.8x
+  REINDEX_pool_r1  (x4): ref= 1120.9us v1=  224.2us tc=  22.8us spd_vs_v1=  9.9x spd_vs_ref= 49.3x
+  >> STEP-EQUIV (8docs_real_T2048, 3xr2 + 1xr1pool + 4xREINDEX): ref=7.135ms v1=2.046ms tc=0.228ms (vs_v1=8.96x, vs_ref=31.26x)
+RESULTS_JSON={"sel_single_8192_FULL_nopool_r2": {"v1_us": 2226.7903923988342, "tc_us": 143.41760091483593, "speedup": 15.52661861720267, "t_sol_202": 42.52442867326733, "t_sol_144": 59.652323555555554, "sol_202": 29.650773964988534, "sol_144": 41.5934468119978, "eff_tf": 59.89456340927684, "eff_gbs": 47.066803216213344, "bound": "Compute"}, "sel_single_8192_FULL_pool_r1": {"v1_us": 5422.601616382599, "tc_us": 278.6472015082836, "speedup": 19.46045604273329, "t_sol_202": 85.05923928712872, "t_sol_144": 119.31921066666666, "sol_202": 30.525782719766553, "sol_144": 42.820889648561405, "eff_tf": 61.66208109392843, "eff_gbs": 25.63608735825628, "bound": "Compute"}, "sel_4x2048_FULL_nopool_r2": {"v1_us": 2234.2287838459015, "tc_us": 53.33359967917204, "speedup": 41.89158049120802, "t_sol_202": 10.631107168316833, "t_sol_144": 14.913080888888889, "sol_202": 19.933226394370894, "sol_144": 27.961887025436948, "eff_tf": 40.26511731662921, "eff_gbs": 126.56576793251979, "bound": "Compute"}, "sel_4x2048_FULL_pool_r1": {"v1_us": 5433.315217494965, "tc_us": 105.34959863871336, "speedup": 51.57414254731063, "t_sol_202": 21.272596277227724, "t_sol_144": 29.84072533333333, "sol_202": 20.19238473815179, "sol_144": 28.325428591018483, "eff_tf": 40.78861717106662, "eff_gbs": 67.80684589504425, "bound": "Compute"}, "sel_32docs_real_FULL_nopool_r2": {"v1_us": 2232.891207933426, "tc_us": 28.467200323939323, "speedup": 78.4373307710098, "t_sol_202": 9.162763675851771, "t_sol_144": 9.162763675851771, "sol_202": 32.18709100854712, "sol_144": 32.18709100854712, "eff_tf": 17.602301957969953, "eff_gbs": 237.12229945996668, "bound": "Memory"}, "sel_32docs_real_FULL_pool_r1": {"v1_us": 5431.203985214233, "tc_us": 50.41279876604676, "speedup": 107.73462529662552, "t_sol_202": 9.696516899687797, "t_sol_144": 9.696516899687797, "sol_202": 19.234236418189983, "sol_144": 19.234236418189983, "eff_tf": 19.92100594653719, "eff_gbs": 141.6986196928056, "bound": "Memory"}, "sel_32docs_real_REINDEX_pool_r1": {"v1_us": 1972.636803984642, "tc_us": 14.437600178644061, "speedup": 136.63190416524657, "t_sol": 9.696516899687797, "sol_mem": 67.16155579672291}, "e2e_32docs_real_T8192_FULL_nopool_r2": {"ref_us": 6409.440040588379, "v1_us": 2399.889760547214, "tc_us": 74.73066987262831}, "e2e_32docs_real_T8192_FULL_pool_r1": {"ref_us": 13293.295979499817, "v1_us": 5560.063971413507, "tc_us": 100.6062196360694}, "e2e_32docs_real_T8192_REINDEX_pool_r1": {"ref_us": 13477.951884269714, "v1_us": 2170.8373361163667, "tc_us": 56.57422294219335}, "step_32docs_real_T8192": {"ref_ms": 86.43342363834381, "v1_ms": 21.443082597520615, "tc_ms": 0.5510951210227277}, "e2e_4x2048_T8192_FULL_nopool_r2": {"ref_us": 6408.436000347137, "v1_us": 2405.902200274997, "tc_us": 106.41422122716904}, "e2e_4x2048_T8192_FULL_pool_r1": {"ref_us": 13299.192070960999, "v1_us": 5570.341375139024, "tc_us": 155.76177587111792}, "e2e_4x2048_T8192_REINDEX_pool_r1": {"ref_us": 14127.19202041626, "v1_us": 2183.882660335965, "tc_us": 57.8222233388159}, "step_4x2048_T8192": {"ref_ms": 89.03326815366745, "v1_ms": 21.523578617307876, "tc_ms": 0.7062933329078886}, "e2e_8docs_real_T2048_FULL_nopool_r2": {"ref_us": 559.5959946513176, "v1_us": 234.12800249126224, "tc_us": 32.08533301949501}, "e2e_8docs_real_T2048_FULL_pool_r1": {"ref_us": 972.8560075163841, "v1_us": 446.16000023153094, "tc_us": 40.95999896526337}, "e2e_8docs_real_T2048_REINDEX_pool_r1": {"ref_us": 1120.9159791469574, "v1_us": 224.248887764083, "tc_us": 22.75555580854416}, "step_8docs_real_T2048": {"ref_ms": 7.1353079080581665, "v1_ms": 2.0455395587616496, "tc_ms": 0.22823822125792503}}
+
+ALL INDEXER_TC TESTS PASSED

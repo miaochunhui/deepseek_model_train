@@ -1,0 +1,59 @@
+=== Numerical Accuracy Suite ===
+/work/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+ACC PASS [base40_uniform        ]: out(vs_fp32=2.37e-03/st=2.12e-03,vs_st_rel=2.97e-03)  lse(vs_fp32=4.90e-08/st=4.03e-08,vs_st_rel=4.94e-08)  dQ(vs_fp32=2.04e-03/st=1.90e-03,vs_st_rel=1.86e-03)  dLK(vs_fp32=2.86e-03/st=2.87e-03,vs_st_rel=1.35e-03)  dSK(vs_fp32=2.86e-03/st=2.90e-03,vs_st_rel=3.23e-03)  dSink(vs_fp32=1.81e-03/st=2.63e-03,vs_st_rel=1.65e-03)
+ACC PASS [base40_skewed         ]: out(vs_fp32=2.37e-03/st=2.12e-03,vs_st_rel=2.96e-03)  lse(vs_fp32=4.89e-08/st=3.99e-08,vs_st_rel=4.91e-08)  dQ(vs_fp32=2.04e-03/st=1.90e-03,vs_st_rel=1.87e-03)  dLK(vs_fp32=2.88e-03/st=2.88e-03,vs_st_rel=1.34e-03)  dSK(vs_fp32=2.84e-03/st=2.86e-03,vs_st_rel=3.22e-03)  dSink(vs_fp32=1.86e-03/st=2.52e-03,vs_st_rel=1.69e-03)
+ACC PASS [window_only_K0        ]: out(vs_fp32=2.22e-03/st=2.23e-03,vs_st_rel=1.28e-03)  lse(vs_fp32=4.19e-08/st=4.21e-08,vs_st_rel=2.60e-08)  dQ(vs_fp32=2.00e-03/st=2.00e-03,vs_st_rel=8.75e-04)  dLK(vs_fp32=2.89e-03/st=2.89e-03,vs_st_rel=8.66e-04)  dSK=empty  dSink(vs_fp32=3.10e-03/st=3.08e-03,vs_st_rel=9.29e-05)
+ACC PASS [sparse_only_W0        ]: out(vs_fp32=2.19e-03/st=1.66e-03,vs_st_rel=2.35e-03)  lse(vs_fp32=3.86e-08/st=4.71e-08,vs_st_rel=4.66e-08)  dQ(vs_fp32=2.27e-03/st=1.72e-03,vs_st_rel=2.50e-03)  dLK(vs_fp32=0.00e+00/st=0.00e+00,vs_st_rel=0.00e+00)  dSK(vs_fp32=2.93e-03/st=2.94e-03,vs_st_rel=3.26e-03)  dSink(vs_fp32=1.07e-03/st=1.28e-03,vs_st_rel=1.39e-03)
+ACC PASS [dense_no_cu_oob       ]: out(vs_fp32=2.38e-03/st=2.13e-03,vs_st_rel=3.01e-03)  lse(vs_fp32=4.98e-08/st=4.09e-08,vs_st_rel=4.99e-08)  dQ(vs_fp32=1.99e-03/st=1.87e-03,vs_st_rel=1.82e-03)  dLK(vs_fp32=2.90e-03/st=2.90e-03,vs_st_rel=1.35e-03)  dSK(vs_fp32=2.87e-03/st=2.89e-03,vs_st_rel=3.25e-03)  dSink(vs_fp32=1.62e-03/st=1.54e-03,vs_st_rel=1.24e-03)
+ACC PASS [all_invalid_neg1      ]: out(vs_fp32=2.14e-03/st=2.14e-03,vs_st_rel=2.91e-04)  lse(vs_fp32=4.41e-08/st=4.40e-08,vs_st_rel=2.09e-08)  dQ(vs_fp32=2.20e-03/st=2.20e-03,vs_st_rel=4.37e-04)  dLK(vs_fp32=2.98e-03/st=2.97e-03,vs_st_rel=3.86e-04)  dSK(vs_fp32=0.00e+00/st=0.00e+00,vs_st_rel=0.00e+00)  dSink(vs_fp32=9.09e-04/st=9.10e-04,vs_st_rel=5.47e-06)
+ACC PASS [unshared_kv_H4        ]: out(vs_fp32=2.09e-03/st=2.09e-03,vs_st_rel=0.00e+00)  lse(vs_fp32=3.98e-08/st=3.98e-08,vs_st_rel=0.00e+00)  dQ(vs_fp32=1.95e-03/st=1.95e-03,vs_st_rel=0.00e+00)  dLK(vs_fp32=2.32e-03/st=2.32e-03,vs_st_rel=0.00e+00)  dSK(vs_fp32=1.69e-03/st=2.34e-03,vs_st_rel=2.56e-03)  dSink(vs_fp32=3.98e-03/st=3.98e-03,vs_st_rel=0.00e+00)
+ACC PASS [B2_H8_D128_K48        ]: out(vs_st_rel=3.00e-03,max=3.91e-03)  lse(vs_st_rel=5.14e-08,max=9.54e-07)  dQ(vs_st_rel=2.42e-03,max=9.77e-04)  dLK(vs_st_rel=1.52e-03,max=7.81e-03)  dSK(vs_st_rel=3.20e-03,max=7.81e-03)  dSink(vs_st_rel=3.42e-03,max=4.13e-03)
+ACC PASS [H12_D64_K32           ]: out(vs_st_rel=2.89e-03,max=3.91e-03)  lse(vs_st_rel=4.87e-08,max=4.77e-07)  dQ(vs_st_rel=2.30e-03,max=1.95e-03)  dLK(vs_st_rel=1.68e-03,max=1.56e-02)  dSK(vs_st_rel=3.27e-03,max=1.56e-02)  dSink(vs_st_rel=1.18e-03,max=4.57e-03)
+ACC PASS [nonpow2_D48           ]: out(vs_fp32=2.39e-03/st=2.05e-03,vs_st_rel=2.92e-03)  lse(vs_fp32=4.48e-08/st=4.14e-08,vs_st_rel=4.67e-08)  dQ(vs_fp32=2.22e-03/st=2.00e-03,vs_st_rel=2.25e-03)  dLK(vs_fp32=3.00e-03/st=2.97e-03,vs_st_rel=1.51e-03)  dSK(vs_fp32=2.84e-03/st=3.02e-03,vs_st_rel=3.27e-03)  dSink(vs_fp32=3.02e-03/st=2.40e-03,vs_st_rel=7.47e-04)
+
+=== CUDA Graph Capture + Replay (diff==0 vs eager) & 30x Repeatability ===
+CUDA_GRAPH replay vs eager max_abs: out=0.0e+00 lse=0.0e+00 dQ=0.0e+00 dLK=0.0e+00 dSK=0.0e+00 dSink=0.0e+00
+REPEATABILITY 30x max_abs: out=0.0e+00 lse=0.0e+00 dQ=0.0e+00 dLK=0.0e+00 dSK=0.0e+00 dSink=0.0e+00
+
+=== Cold-L2 AAAA BBBB Benchmarks & True SM120 SOL% (base40_v32k: B=1,H=4,S=8192,N=4096,D=64,K=32,W=128) ===
+
+--- Distribution: uniform_causal ---
+1) Standalone dsparse_kv (direct CSR): stock=215.1us (med 215.1us) -> opt_csr=102.6us (med 102.4us) [2.10x] | T_SOL_dram=20.13us (19.6%), CSR_L2_floor=69.5us (67.7%)
+2) Full gather_attn BWD:               stock=401.3us (med 401.4us) -> opt=126.3us (med 127.0us) [3.18x] | T_SOL=31.51us, SOL%=24.9%
+3) Full FWD+MAP+BWD E2E:               stock=622.5us (med 622.8us) -> opt=208.1us (med 207.9us) [2.99x] | 38-layer saving=15.75ms/step
+USDT:2026-12-27 03:08:58 40465:40465 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:08:58 40465:40465 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:08:58 40465:40465 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:08:58 40465:40465 SyncActivityProfilerHandler.cpp:46] profiler_stop
+   Kineto BWD device kernel sum: stock=394.0us -> opt=124.0us [3.18x], SOL%(bwd)=25.4%
+   Kineto (bwd_dq + bwd_dsparse_kv): stock=344.8us -> opt=91.6us [3.76x], T_SOL=30.09us, SOL%=32.8%
+      opt_bwd   45.9 us (10x)  _bwd_sparse_tc_packed_kernel
+      opt_bwd   27.8 us (10x)  _bwd_dlocal_kv_tma_delta_exp2_kernel
+      opt_bwd   27.2 us (10x)  _bwd_dq_local_tma_exp2_kernel
+      opt_bwd   15.7 us (10x)  _edge_dk_reduce_adaptive_kernel
+      opt_bwd    2.8 us (10x)  _reduce_hot_only_kernel
+      opt_bwd    2.3 us (10x)  _sum_heads_bhsd_kernel
+      opt_bwd    1.8 us (10x)  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native:
+      opt_bwd    0.5 us (10x)  Memset (Device)
+
+--- Distribution: skewed_causal ---
+1) Standalone dsparse_kv (direct CSR): stock=239.7us (med 239.6us) -> opt_csr=118.0us (med 118.8us) [2.03x] | T_SOL_dram=20.13us (17.1%), CSR_L2_floor=69.5us (58.9%)
+2) Full gather_attn BWD:               stock=430.9us (med 431.1us) -> opt=130.0us (med 129.0us) [3.31x] | T_SOL=31.51us, SOL%=24.2%
+3) Full FWD+MAP+BWD E2E:               stock=650.0us (med 650.3us) -> opt=211.0us (med 210.9us) [3.08x] | 38-layer saving=16.68ms/step
+USDT:2026-12-27 03:08:59 40465:40465 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:08:59 40465:40465 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-27 03:08:59 40465:40465 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-27 03:08:59 40465:40465 SyncActivityProfilerHandler.cpp:46] profiler_stop
+   Kineto BWD device kernel sum: stock=425.6us -> opt=127.7us [3.33x], SOL%(bwd)=24.7%
+   Kineto (bwd_dq + bwd_dsparse_kv): stock=376.5us -> opt=95.5us [3.94x], T_SOL=30.09us, SOL%=31.5%
+      opt_bwd   43.4 us (10x)  _bwd_sparse_tc_packed_kernel
+      opt_bwd   27.5 us (10x)  _bwd_dlocal_kv_tma_delta_exp2_kernel
+      opt_bwd   27.0 us (10x)  _bwd_dq_local_tma_exp2_kernel
+      opt_bwd   22.2 us (10x)  _edge_dk_reduce_adaptive_kernel
+      opt_bwd    2.9 us (10x)  _reduce_hot_only_kernel
+      opt_bwd    2.3 us (10x)  _sum_heads_bhsd_kernel
+      opt_bwd    1.8 us (10x)  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native:
+      opt_bwd    0.6 us (10x)  Memset (Device)
+
+ALL_ATTN_SM120_TESTS_PASS

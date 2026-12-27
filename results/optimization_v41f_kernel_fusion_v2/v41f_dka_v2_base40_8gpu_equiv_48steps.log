@@ -1,0 +1,143 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[rank0]:Applied TorchTitan process-local compatibility backports [199884, 200238, 200199] to torch 2.15.0+cu132
+[rank0]:WARNING:absl:Failed to load jax profiler: No module named 'jax'
+[rank0]:[titan] 2026-12-27 03:22:56,115 - __main__ - INFO - torchtitan version: 0.4.0 (0.0.0 means __version__ is not defined correctly).
+[rank0]:[titan] 2026-12-27 03:22:56,117 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - [PATCH] MetricsProcessor.log -> patched_log
+[rank0]:[titan] 2026-12-27 03:22:56,117 - torchtitan_npu.patches.torchtitan.components.optimizer - INFO - [PATCH] OptimizersContainer save/load -> replica-dedup layout contexts (upstream #4411)
+[rank0]:[titan] 2026-12-27 03:22:56,138 - torchtitan_npu.patches.torchtitan.config.loader - INFO - [PATCH] ConfigLoader.load --print-config -> format_config (upstream #6290)
+[rank0]:[titan] 2026-12-27 03:22:56,139 - torchtitan_npu.patches.torchtitan.config.override - INFO - [PATCH] torchtitan.config.apply_overrides -> grouped folded logs (upstream #6180, #6315)
+[rank0]:[titan] 2026-12-27 03:22:56,139 - torchtitan_npu.patches.torchtitan.trainer - INFO - [PATCH] Trainer.Config.maybe_log -> patched_maybe_log (upstream #6290)
+[rank0]:W1227 03:22:56.206000 45970 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+[rank0]:W1227 03:22:56.206000 45970 torch/_library/opaque_object.py:207] typ='reference' is deprecated, use typ='symbolic' instead
+[rank0]:[titan] 2026-12-27 03:23:00,189 - torchtitan.observability.structured_logger.jsonl_handler - INFO - Structured logging -> JSONL: /work/bench/fair-dka_v2_equiv48/structured_logs/training.global_rank_0.20261227-032300-XQQ5D5.jsonl
+[rank0]:[titan] 2026-12-27 03:23:00,268 - torchtitan.distributed.utils - WARNING - TORCH_NCCL_ASYNC_ERROR_HANDLING=1 will be overridden to 3.
+[rank0]:[titan] 2026-12-27 03:23:01,044 - torchtitan.tools.garbage_collector - INFO - [GC] Initial GC collection took 0.00 seconds
+[rank0]:[titan] 2026-12-27 03:23:01,045 - torchtitan.distributed.parallelism_context - INFO - Building device mesh with parallelism: pp=1, dp_replicate=8, dp_shard=1, cp=1, tp=1, ep=1
+[rank0]:[titan] 2026-12-27 03:23:01,134 - torchtitan.distributed.parallelism_context - INFO - Successfully created meshes with active axes: ['loss', 'dp_replicate', 'dp']
+[rank0]:[titan] 2026-12-27 03:23:01,137 - torchtitan.observability.metrics - INFO - CUDA capacity: NVIDIA RTX PRO 4500 Blackwell with 31.37GiB memory
+[rank0]:[titan] 2026-12-27 03:23:01,175 - torchtitan.trainer - INFO - Saved job configs to /work/bench/fair-dka_v2_equiv48/job_config.json
+[rank0]:[titan] 2026-12-27 03:23:01,198 - torchtitan.observability.metrics - INFO - TensorBoard logging enabled. Logs will be saved at /work/bench/fair-dka_v2_equiv48/tb/20261227-0323
+[rank0]:[titan] 2026-12-27 03:23:01,198 - torchtitan.tools.utils - WARNING - Error running lspci: [Errno 2] No such file or directory: 'lspci', fallback to use device_name
+[rank0]:[titan] 2026-12-27 03:23:01,198 - torchtitan.tools.utils - WARNING - Peak flops undefined for: NVIDIA RTX PRO 4500 Blackwell, fallback to A100
+[rank0]:[titan] 2026-12-27 03:23:01,199 - torchtitan.components.tokenizer - INFO - Loading tokenizer from tokenizer.json
+[rank0]:[titan] 2026-12-27 03:23:01,611 - torchtitan.models.common.flops - INFO - Total parameter count: 99,867,024, active parameters: 44,292,496
+[rank0]:[titan] 2026-12-27 03:23:02,487 - torchtitan.distributed.fsdp - INFO - Applied HSDP to the model
+[rank0]:[titan] 2026-12-27 03:23:03,386 - torchtitan.training_engine - INFO - Model DeepSeekV41Model.Config size: 99,867,024 total parameters
+[rank0]:[titan] 2026-12-27 03:23:03,472 - torchtitan.components.optim.optimizer - INFO - Optimizer AdamW (model_part=0): 878 params [.*] {'lr': tensor(0.0008, device='cuda:0'), 'betas': (0.9, 0.95), 'eps': 1e-08, 'weight_decay': 0.1, 'foreach': None, 'fused': True}
+[rank0]:[titan] 2026-12-27 03:23:03,483 - torchtitan.trainer - INFO - Peak FLOPS used for computing MFU: 3.120e+14
+[rank0]:[titan] 2026-12-27 03:23:03,484 - torchtitan.trainer - INFO - CUDA memory usage for model: 0.51GiB(1.64%)
+[rank0]:[titan] 2026-12-27 03:23:03,484 - torchtitan.trainer - INFO - Trainer is initialized with 8192 tokens per DP rank, 65536 tokens per train step, gradient accumulation steps 1, maximum context length 2048, total steps 48 (warmup 2)
+[rank0]:[titan] 2026-12-27 03:23:03,484 - torchtitan.trainer - INFO - Training starts at step 1
+[rank0]:/work/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+[rank0]:  warn_once(FP_FUSION_DEFAULT_WARNING)
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:362: UserWarning: FSDP2-wrapped module (FSDPDeepSeekV41TransformerBlock) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+[rank0]:  output = self._register_pre_backward_hook(output)
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:362: UserWarning: FSDP2-wrapped module (FSDPDeepSeekV41TransformerBlock) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+[rank0]:  output = self._register_pre_backward_hook(output)
+[rank0]:/work/venv/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:362: UserWarning: FSDP2-wrapped module (FSDPDeepSeekV41TransformerBlock) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+[rank0]:  output = self._register_pre_backward_hook(output)
+[rank0]:[titan] 2026-12-27 03:23:24,005 - torchtitan.observability.metrics - INFO - [31mstep:  1  [32mloss: 10.84535  [38;2;180;60;0mgrad_norm:  2.4514  [38;2;54;234;195mmemory:  7.60GiB(24.22%)  [34mtps: 399  [36mtflops: 0.12  [35mmfu: 0.04%[39m
+[rank0]:[titan] 2026-12-27 03:23:24,006 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  1  sparse_indexer_loss/mean: 0.001171
+[rank0]:[titan] 2026-12-27 03:23:24,006 - torchtitan.distributed.utils - INFO - Synchronizing and adjusting timeout for all ProcessGroups to 0:01:40
+[rank0]:[titan] 2026-12-27 03:23:24,660 - torchtitan.observability.metrics - INFO - [31mstep:  2  [32mloss:  9.37617  [38;2;180;60;0mgrad_norm:  3.1922  [38;2;54;234;195mmemory:  8.35GiB(26.62%)  [34mtps: 12,560  [36mtflops: 3.68  [35mmfu: 1.18%[39m
+[rank0]:[titan] 2026-12-27 03:23:24,660 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  2  sparse_indexer_loss/mean: 0.001094
+[rank0]:[titan] 2026-12-27 03:23:25,712 - torchtitan.distributed.cuda_graph - INFO - Recorded CUDA graph forward_backward
+[rank0]:[titan] 2026-12-27 03:23:25,908 - torchtitan.distributed.cuda_graph - INFO - Recorded CUDA graph optimizer
+[rank0]:[titan] 2026-12-27 03:23:25,917 - torchtitan.observability.metrics - INFO - [31mstep:  3  [32mloss:  7.39753  [38;2;180;60;0mgrad_norm:  3.3453  [38;2;54;234;195mmemory:  8.45GiB(26.93%)  [34mtps: 6,523  [36mtflops: 1.91  [35mmfu: 0.61%[39m
+[rank0]:[titan] 2026-12-27 03:23:25,917 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  3  sparse_indexer_loss/mean: 0.000755
+[rank0]:[titan] 2026-12-27 03:23:26,049 - torchtitan.observability.metrics - INFO - [31mstep:  4  [32mloss:  6.80176  [38;2;180;60;0mgrad_norm:  3.3405  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 62,122  [36mtflops: 18.22  [35mmfu: 5.84%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,050 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  4  sparse_indexer_loss/mean: 0.000460
+[rank0]:[titan] 2026-12-27 03:23:26,180 - torchtitan.observability.metrics - INFO - [31mstep:  5  [32mloss:  6.43566  [38;2;180;60;0mgrad_norm:  3.3753  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,259  [36mtflops: 18.55  [35mmfu: 5.95%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,180 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  5  sparse_indexer_loss/mean: 0.000330
+[rank0]:[titan] 2026-12-27 03:23:26,310 - torchtitan.observability.metrics - INFO - [31mstep:  6  [32mloss:  6.07844  [38;2;180;60;0mgrad_norm:  3.3219  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,324  [36mtflops: 18.57  [35mmfu: 5.95%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,310 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  6  sparse_indexer_loss/mean: 0.000297
+[rank0]:[titan] 2026-12-27 03:23:26,441 - torchtitan.observability.metrics - INFO - [31mstep:  7  [32mloss:  5.74338  [38;2;180;60;0mgrad_norm:  3.1564  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,121  [36mtflops: 18.51  [35mmfu: 5.93%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,441 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  7  sparse_indexer_loss/mean: 0.000345
+[rank0]:[titan] 2026-12-27 03:23:26,571 - torchtitan.observability.metrics - INFO - [31mstep:  8  [32mloss:  5.30508  [38;2;180;60;0mgrad_norm:  2.9321  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,473  [36mtflops: 18.62  [35mmfu: 5.97%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,571 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  8  sparse_indexer_loss/mean: 0.000468
+[rank0]:[titan] 2026-12-27 03:23:26,703 - torchtitan.observability.metrics - INFO - [31mstep:  9  [32mloss:  5.12065  [38;2;180;60;0mgrad_norm:  2.5004  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 62,293  [36mtflops: 18.27  [35mmfu: 5.86%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,703 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step:  9  sparse_indexer_loss/mean: 0.000700
+[rank0]:[titan] 2026-12-27 03:23:26,834 - torchtitan.observability.metrics - INFO - [31mstep: 10  [32mloss:  4.80098  [38;2;180;60;0mgrad_norm:  2.4163  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 62,812  [36mtflops: 18.42  [35mmfu: 5.90%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,834 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 10  sparse_indexer_loss/mean: 0.000773
+[rank0]:[titan] 2026-12-27 03:23:26,964 - torchtitan.observability.metrics - INFO - [31mstep: 11  [32mloss:  4.55865  [38;2;180;60;0mgrad_norm:  2.2916  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,622  [36mtflops: 18.66  [35mmfu: 5.98%[39m
+[rank0]:[titan] 2026-12-27 03:23:26,964 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 11  sparse_indexer_loss/mean: 0.000770
+[rank0]:[titan] 2026-12-27 03:23:27,111 - torchtitan.observability.metrics - INFO - [31mstep: 12  [32mloss:  4.28966  [38;2;180;60;0mgrad_norm:  2.1045  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 55,966  [36mtflops: 16.41  [35mmfu: 5.26%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,111 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 12  sparse_indexer_loss/mean: 0.000804
+[rank0]:[titan] 2026-12-27 03:23:27,252 - torchtitan.observability.metrics - INFO - [31mstep: 13  [32mloss:  4.06849  [38;2;180;60;0mgrad_norm:  1.9807  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 58,584  [36mtflops: 17.18  [35mmfu: 5.51%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,252 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 13  sparse_indexer_loss/mean: 0.000857
+[rank0]:[titan] 2026-12-27 03:23:27,385 - torchtitan.observability.metrics - INFO - [31mstep: 14  [32mloss:  3.87005  [38;2;180;60;0mgrad_norm:  1.6951  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 61,983  [36mtflops: 18.18  [35mmfu: 5.83%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,385 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 14  sparse_indexer_loss/mean: 0.000854
+[rank0]:[titan] 2026-12-27 03:23:27,514 - torchtitan.observability.metrics - INFO - [31mstep: 15  [32mloss:  3.67289  [38;2;180;60;0mgrad_norm:  1.4284  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,732  [36mtflops: 18.69  [35mmfu: 5.99%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,515 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 15  sparse_indexer_loss/mean: 0.000870
+[rank0]:[titan] 2026-12-27 03:23:27,645 - torchtitan.observability.metrics - INFO - [31mstep: 16  [32mloss:  3.53955  [38;2;180;60;0mgrad_norm:  1.2402  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,102  [36mtflops: 18.51  [35mmfu: 5.93%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,645 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 16  sparse_indexer_loss/mean: 0.000909
+[rank0]:[titan] 2026-12-27 03:23:27,799 - torchtitan.observability.metrics - INFO - [31mstep: 17  [32mloss:  3.42336  [38;2;180;60;0mgrad_norm:  1.1636  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 53,583  [36mtflops: 15.71  [35mmfu: 5.04%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,799 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 17  sparse_indexer_loss/mean: 0.000894
+[rank0]:[titan] 2026-12-27 03:23:27,959 - torchtitan.observability.metrics - INFO - [31mstep: 18  [32mloss:  3.30168  [38;2;180;60;0mgrad_norm:  0.9317  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 51,471  [36mtflops: 15.10  [35mmfu: 4.84%[39m
+[rank0]:[titan] 2026-12-27 03:23:27,959 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 18  sparse_indexer_loss/mean: 0.000922
+[rank0]:[titan] 2026-12-27 03:23:28,109 - torchtitan.observability.metrics - INFO - [31mstep: 19  [32mloss:  3.16262  [38;2;180;60;0mgrad_norm:  0.8443  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 55,073  [36mtflops: 16.15  [35mmfu: 5.18%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,109 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 19  sparse_indexer_loss/mean: 0.000866
+[rank0]:[titan] 2026-12-27 03:23:28,244 - torchtitan.observability.metrics - INFO - [31mstep: 20  [32mloss:  3.07172  [38;2;180;60;0mgrad_norm:  0.7258  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 60,912  [36mtflops: 17.86  [35mmfu: 5.73%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,245 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 20  sparse_indexer_loss/mean: 0.000858
+[rank0]:[titan] 2026-12-27 03:23:28,373 - torchtitan.observability.metrics - INFO - [31mstep: 21  [32mloss:  3.02648  [38;2;180;60;0mgrad_norm:  0.5597  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 64,117  [36mtflops: 18.80  [35mmfu: 6.03%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,373 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 21  sparse_indexer_loss/mean: 0.000863
+[rank0]:[titan] 2026-12-27 03:23:28,522 - torchtitan.observability.metrics - INFO - [31mstep: 22  [32mloss:  3.00544  [38;2;180;60;0mgrad_norm:  0.5067  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 55,378  [36mtflops: 16.24  [35mmfu: 5.21%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,522 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 22  sparse_indexer_loss/mean: 0.000889
+[rank0]:[titan] 2026-12-27 03:23:28,653 - torchtitan.observability.metrics - INFO - [31mstep: 23  [32mloss:  2.98162  [38;2;180;60;0mgrad_norm:  0.4269  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,215  [36mtflops: 18.54  [35mmfu: 5.94%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,653 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 23  sparse_indexer_loss/mean: 0.000885
+[rank0]:[titan] 2026-12-27 03:23:28,785 - torchtitan.observability.metrics - INFO - [31mstep: 24  [32mloss:  2.91006  [38;2;180;60;0mgrad_norm:  0.3786  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 62,153  [36mtflops: 18.23  [35mmfu: 5.84%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,785 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 24  sparse_indexer_loss/mean: 0.000903
+[rank0]:[titan] 2026-12-27 03:23:28,930 - torchtitan.observability.metrics - INFO - [31mstep: 25  [32mloss:  2.92264  [38;2;180;60;0mgrad_norm:  0.3413  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 56,876  [36mtflops: 16.68  [35mmfu: 5.35%[39m
+[rank0]:[titan] 2026-12-27 03:23:28,930 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 25  sparse_indexer_loss/mean: 0.000915
+[rank0]:[titan] 2026-12-27 03:23:29,061 - torchtitan.observability.metrics - INFO - [31mstep: 26  [32mloss:  2.93666  [38;2;180;60;0mgrad_norm:  0.4107  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,263  [36mtflops: 18.55  [35mmfu: 5.95%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,061 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 26  sparse_indexer_loss/mean: 0.000977
+[rank0]:[titan] 2026-12-27 03:23:29,194 - torchtitan.observability.metrics - INFO - [31mstep: 27  [32mloss:  2.93282  [38;2;180;60;0mgrad_norm:  0.2900  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 61,801  [36mtflops: 18.12  [35mmfu: 5.81%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,194 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 27  sparse_indexer_loss/mean: 0.000989
+[rank0]:[titan] 2026-12-27 03:23:29,329 - torchtitan.observability.metrics - INFO - [31mstep: 28  [32mloss:  2.90182  [38;2;180;60;0mgrad_norm:  0.4438  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 60,910  [36mtflops: 17.86  [35mmfu: 5.73%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,330 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 28  sparse_indexer_loss/mean: 0.001023
+[rank0]:[titan] 2026-12-27 03:23:29,459 - torchtitan.observability.metrics - INFO - [31mstep: 29  [32mloss:  2.85840  [38;2;180;60;0mgrad_norm:  0.3797  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,473  [36mtflops: 18.62  [35mmfu: 5.97%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,460 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 29  sparse_indexer_loss/mean: 0.001023
+[rank0]:[titan] 2026-12-27 03:23:29,606 - torchtitan.observability.metrics - INFO - [31mstep: 30  [32mloss:  2.83837  [38;2;180;60;0mgrad_norm:  0.4596  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 56,526  [36mtflops: 16.58  [35mmfu: 5.31%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,606 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 30  sparse_indexer_loss/mean: 0.000989
+[rank0]:[titan] 2026-12-27 03:23:29,751 - torchtitan.observability.metrics - INFO - [31mstep: 31  [32mloss:  2.87324  [38;2;180;60;0mgrad_norm:  0.4030  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 56,740  [36mtflops: 16.64  [35mmfu: 5.33%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,751 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 31  sparse_indexer_loss/mean: 0.001056
+[rank0]:[titan] 2026-12-27 03:23:29,894 - torchtitan.observability.metrics - INFO - [31mstep: 32  [32mloss:  2.82807  [38;2;180;60;0mgrad_norm:  0.3059  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 57,656  [36mtflops: 16.91  [35mmfu: 5.42%[39m
+[rank0]:[titan] 2026-12-27 03:23:29,894 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 32  sparse_indexer_loss/mean: 0.001081
+[rank0]:[titan] 2026-12-27 03:23:30,035 - torchtitan.observability.metrics - INFO - [31mstep: 33  [32mloss:  2.78847  [38;2;180;60;0mgrad_norm:  0.4318  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 58,283  [36mtflops: 17.09  [35mmfu: 5.48%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,036 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 33  sparse_indexer_loss/mean: 0.001130
+[rank0]:[titan] 2026-12-27 03:23:30,182 - torchtitan.observability.metrics - INFO - [31mstep: 34  [32mloss:  2.79988  [38;2;180;60;0mgrad_norm:  0.3744  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 56,079  [36mtflops: 16.45  [35mmfu: 5.27%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,183 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 34  sparse_indexer_loss/mean: 0.001185
+[rank0]:[titan] 2026-12-27 03:23:30,317 - torchtitan.observability.metrics - INFO - [31mstep: 35  [32mloss:  2.76020  [38;2;180;60;0mgrad_norm:  0.3999  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 61,098  [36mtflops: 17.92  [35mmfu: 5.74%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,318 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 35  sparse_indexer_loss/mean: 0.001187
+[rank0]:[titan] 2026-12-27 03:23:30,447 - torchtitan.observability.metrics - INFO - [31mstep: 36  [32mloss:  2.81815  [38;2;180;60;0mgrad_norm:  0.3499  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 63,861  [36mtflops: 18.73  [35mmfu: 6.00%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,447 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 36  sparse_indexer_loss/mean: 0.001263
+[rank0]:[titan] 2026-12-27 03:23:30,590 - torchtitan.observability.metrics - INFO - [31mstep: 37  [32mloss:  2.78336  [38;2;180;60;0mgrad_norm:  0.3212  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 57,545  [36mtflops: 16.88  [35mmfu: 5.41%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,590 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 37  sparse_indexer_loss/mean: 0.001248
+[rank0]:[titan] 2026-12-27 03:23:30,732 - torchtitan.observability.metrics - INFO - [31mstep: 38  [32mloss:  2.78624  [38;2;180;60;0mgrad_norm:  0.3280  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 57,878  [36mtflops: 16.97  [35mmfu: 5.44%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,733 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 38  sparse_indexer_loss/mean: 0.001377
+[rank0]:[titan] 2026-12-27 03:23:30,868 - torchtitan.observability.metrics - INFO - [31mstep: 39  [32mloss:  2.77433  [38;2;180;60;0mgrad_norm:  0.2858  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 60,850  [36mtflops: 17.85  [35mmfu: 5.72%[39m
+[rank0]:[titan] 2026-12-27 03:23:30,868 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 39  sparse_indexer_loss/mean: 0.001391
+[rank0]:[titan] 2026-12-27 03:23:31,006 - torchtitan.observability.metrics - INFO - [31mstep: 40  [32mloss:  2.83311  [38;2;180;60;0mgrad_norm:  0.3149  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 59,765  [36mtflops: 17.53  [35mmfu: 5.62%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,006 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 40  sparse_indexer_loss/mean: 0.001454
+[rank0]:[titan] 2026-12-27 03:23:31,154 - torchtitan.observability.metrics - INFO - [31mstep: 41  [32mloss:  2.78032  [38;2;180;60;0mgrad_norm:  0.2528  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 55,708  [36mtflops: 16.34  [35mmfu: 5.24%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,154 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 41  sparse_indexer_loss/mean: 0.001444
+[rank0]:[titan] 2026-12-27 03:23:31,290 - torchtitan.observability.metrics - INFO - [31mstep: 42  [32mloss:  2.81276  [38;2;180;60;0mgrad_norm:  0.2897  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 61,102  [36mtflops: 17.92  [35mmfu: 5.74%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,290 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 42  sparse_indexer_loss/mean: 0.001500
+[rank0]:[titan] 2026-12-27 03:23:31,425 - torchtitan.observability.metrics - INFO - [31mstep: 43  [32mloss:  2.83429  [38;2;180;60;0mgrad_norm:  0.2477  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 61,159  [36mtflops: 17.94  [35mmfu: 5.75%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,425 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 43  sparse_indexer_loss/mean: 0.001511
+[rank0]:[titan] 2026-12-27 03:23:31,562 - torchtitan.observability.metrics - INFO - [31mstep: 44  [32mloss:  2.81975  [38;2;180;60;0mgrad_norm:  0.2586  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 60,160  [36mtflops: 17.64  [35mmfu: 5.66%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,562 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 44  sparse_indexer_loss/mean: 0.001423
+[rank0]:[titan] 2026-12-27 03:23:31,723 - torchtitan.observability.metrics - INFO - [31mstep: 45  [32mloss:  2.79350  [38;2;180;60;0mgrad_norm:  0.2932  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 51,029  [36mtflops: 14.97  [35mmfu: 4.80%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,724 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 45  sparse_indexer_loss/mean: 0.001420
+[rank0]:[titan] 2026-12-27 03:23:31,869 - torchtitan.observability.metrics - INFO - [31mstep: 46  [32mloss:  2.76594  [38;2;180;60;0mgrad_norm:  0.2600  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 56,769  [36mtflops: 16.65  [35mmfu: 5.34%[39m
+[rank0]:[titan] 2026-12-27 03:23:31,869 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 46  sparse_indexer_loss/mean: 0.001540
+[rank0]:[titan] 2026-12-27 03:23:32,011 - torchtitan.observability.metrics - INFO - [31mstep: 47  [32mloss:  2.75877  [38;2;180;60;0mgrad_norm:  0.1875  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 57,692  [36mtflops: 16.92  [35mmfu: 5.42%[39m
+[rank0]:[titan] 2026-12-27 03:23:32,012 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 47  sparse_indexer_loss/mean: 0.001611
+[rank0]:[titan] 2026-12-27 03:23:32,149 - torchtitan.observability.metrics - INFO - [31mstep: 48  [32mloss:  2.76211  [38;2;180;60;0mgrad_norm:  0.2248  [38;2;54;234;195mmemory:  8.45GiB(26.94%)  [34mtps: 60,113  [36mtflops: 17.63  [35mmfu: 5.65%[39m
+[rank0]:[titan] 2026-12-27 03:23:32,149 - torchtitan_npu.patches.torchtitan.components.metrics - INFO - aux_loss step: 48  sparse_indexer_loss/mean: 0.001691
+[rank0]:[titan] 2026-12-27 03:23:32,149 - torchtitan.trainer - INFO - Sleeping 2 seconds for other ranks to complete
+[rank0]:[titan] 2026-12-27 03:23:34,149 - torchtitan.trainer - INFO - Training completed
+[rank0]:[titan] 2026-12-27 03:23:34,837 - __main__ - INFO - Process group destroyed
