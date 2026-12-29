@@ -482,18 +482,18 @@ def analyze_repo(repo: Path) -> dict:
         }
 
     tcu_modules = [
-        tcu_entry("lm_head", "LM Head 词表投影（CUTLASS SM80）", lmhead_calls, lmhead_ms, lmhead_gflop, lmhead_ai,
-                  "全网唯一算术强度高于 204.8 拐点的矩阵乘，直接验证本卡矩阵单元可用上限"),
-        tcu_entry("moe_standalone", "MoE 分组矩阵乘（单卡冷 L2 实测）", 240, 40 * 0.21134, moe_gflop, moe_ai,
-                  f"DeepGEMM SM120 与内联 PTX MMA，独立单层 211.34 微秒，达单矩阵屋顶线 {(moe_gflop/(40*0.21134))/min(tf_sust, moe_ai*bw_copy/1e3)*100:.1f}%"),
-        tcu_entry("moe_fullstep", "MoE 分组矩阵乘（8 卡训练并集）", by_key["tc_moe_gemm"]["calls"], moe_u, moe_gflop, moe_ai,
-                  f"核函数累计 {moe_s:.2f} 毫秒（{moe_gflop/moe_s:.1f} TFLOPS）；反向权重梯度核与 NCCL 并发争抢计算核与显存，耗时拉长 {kgrp_fullstep_us/kgrp_standalone_us:.2f} 倍"),
-        tcu_entry("dense_layers", "40 层稠密线性投影（CUTLASS SM80）", layer_dense_calls, layer_dense_ms, dense_layer_gflop, dense_layer_ai,
-                  "D=256 与 lora=128 窄矩阵，算术强度 42.7 至 170.7，全部落入显存带宽受限区"),
-        tcu_entry("sparse_attn", "40 层稀疏注意力核心（SM120 TC）", by_key["tc_attn"]["calls"], attn_tc_ms, attn_gflop, attn_ai,
+        tcu_entry("lm_head", "LM Head 词表投影：CUTLASS SM80", lmhead_calls, lmhead_ms, lmhead_gflop, lmhead_ai,
+                  "整个模型中唯一算术强度高于 204.8 拐点的矩阵乘，可直接验证本卡矩阵单元的可用上限"),
+        tcu_entry("moe_standalone", "MoE 分组矩阵乘：单卡冷缓存实测", 240, 40 * 0.21134, moe_gflop, moe_ai,
+                  f"DeepGEMM SM120 与内联 PTX MMA，独立单层耗时 211.34 微秒，达到单矩阵屋顶线的 {(moe_gflop/(40*0.21134))/min(tf_sust, moe_ai*bw_copy/1e3)*100:.1f}%"),
+        tcu_entry("moe_fullstep", "MoE 分组矩阵乘：8 卡训练并集", by_key["tc_moe_gemm"]["calls"], moe_u, moe_gflop, moe_ai,
+                  f"核函数累计耗时 {moe_s:.2f} 毫秒，有效算力 {moe_gflop/moe_s:.1f} TFLOPS；反向权重梯度核与 NCCL 并发运行，争用计算核与显存，耗时拉长 {kgrp_fullstep_us/kgrp_standalone_us:.2f} 倍"),
+        tcu_entry("dense_layers", "40 层稠密线性投影：CUTLASS SM80", layer_dense_calls, layer_dense_ms, dense_layer_gflop, dense_layer_ai,
+                  "D=256 与 lora=128 导致矩阵尺寸较小，算术强度为 42.7 至 170.7，全部落入显存带宽受限区"),
+        tcu_entry("sparse_attn", "40 层稀疏注意力核心：SM120 TC", by_key["tc_attn"]["calls"], attn_tc_ms, attn_gflop, attn_ai,
                   "受限于 4 头、64 维小块与稀疏键聚集的二级缓存随机散射延迟"),
-        tcu_entry("mhc_hcpre", "80 次 mHC HcPre 融合核（TF32 TC）", by_key["tc_mhc_mem"]["calls"], mhc_tc_ms, mhc_gflop, mhc_ai,
-                  f"虽执行 TF32 矩阵指令，但算术强度仅 {mhc_ai:.1f}，冷缓存实测带宽占比 81.0% 至 96.4%（训练期受益于 64 MiB 二级缓存命中）"),
+        tcu_entry("mhc_hcpre", "80 次 mHC HcPre 融合核：TF32 TC", by_key["tc_mhc_mem"]["calls"], mhc_tc_ms, mhc_gflop, mhc_ai,
+                  f"虽执行 TF32 矩阵指令，但算术强度仅 {mhc_ai:.1f}，冷缓存实测带宽占比 81.0% 至 96.4%，训练期受益于 64 MiB 二级缓存命中"),
     ]
 
     # 3. GDDR7 / L2 / NCCL bandwidth utilization

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29 11:09:23 +08:00",
+  "generated_at": "2026-12-29 11:26:25 +08:00",
   "hardware_baselines": {
     "rtx4500": {
       "bf16_sustained_tflops": 144.03,
@@ -238,7 +238,7 @@
     "modules": [
       {
         "key": "lm_head",
-        "label": "LM Head 词表投影（CUTLASS SM80）",
+        "label": "LM Head 词表投影：CUTLASS SM80",
         "calls": 3,
         "time_ms": 3.26,
         "gflop": 412.3,
@@ -249,11 +249,11 @@
         "ai_flop_per_byte": 246.4,
         "roofline_bound_tflops": 144.0,
         "roofline_attainment_pct": 87.9,
-        "note": "全网唯一算术强度高于 204.8 拐点的矩阵乘，直接验证本卡矩阵单元可用上限"
+        "note": "整个模型中唯一算术强度高于 204.8 拐点的矩阵乘，可直接验证本卡矩阵单元的可用上限"
       },
       {
         "key": "moe_standalone",
-        "label": "MoE 分组矩阵乘（单卡冷 L2 实测）",
+        "label": "MoE 分组矩阵乘：单卡冷缓存实测",
         "calls": 240,
         "time_ms": 8.45,
         "gflop": 773.1,
@@ -264,11 +264,11 @@
         "ai_flop_per_byte": 145.2,
         "roofline_bound_tflops": 102.1,
         "roofline_attainment_pct": 89.6,
-        "note": "DeepGEMM SM120 与内联 PTX MMA，独立单层 211.34 微秒，达单矩阵屋顶线 89.6%"
+        "note": "DeepGEMM SM120 与内联 PTX MMA，独立单层耗时 211.34 微秒，达到单矩阵屋顶线的 89.6%"
       },
       {
         "key": "moe_fullstep",
-        "label": "MoE 分组矩阵乘（8 卡训练并集）",
+        "label": "MoE 分组矩阵乘：8 卡训练并集",
         "calls": 240,
         "time_ms": 10.13,
         "gflop": 773.1,
@@ -279,11 +279,11 @@
         "ai_flop_per_byte": 145.2,
         "roofline_bound_tflops": 102.1,
         "roofline_attainment_pct": 74.8,
-        "note": "核函数累计 12.64 毫秒（61.2 TFLOPS）；反向权重梯度核与 NCCL 并发争抢计算核与显存，耗时拉长 2.85 倍"
+        "note": "核函数累计耗时 12.64 毫秒，有效算力 61.2 TFLOPS；反向权重梯度核与 NCCL 并发运行，争用计算核与显存，耗时拉长 2.85 倍"
       },
       {
         "key": "dense_layers",
-        "label": "40 层稠密线性投影（CUTLASS SM80）",
+        "label": "40 层稠密线性投影：CUTLASS SM80",
         "calls": 1101,
         "time_ms": 14.66,
         "gflop": 893.5,
@@ -294,11 +294,11 @@
         "ai_flop_per_byte": 102.8,
         "roofline_bound_tflops": 72.3,
         "roofline_attainment_pct": 84.2,
-        "note": "D=256 与 lora=128 窄矩阵，算术强度 42.7 至 170.7，全部落入显存带宽受限区"
+        "note": "D=256 与 lora=128 导致矩阵尺寸较小，算术强度为 42.7 至 170.7，全部落入显存带宽受限区"
       },
       {
         "key": "sparse_attn",
-        "label": "40 层稀疏注意力核心（SM120 TC）",
+        "label": "40 层稀疏注意力核心：SM120 TC",
         "calls": 196,
         "time_ms": 5.86,
         "gflop": 180.2,
@@ -313,7 +313,7 @@
       },
       {
         "key": "mhc_hcpre",
-        "label": "80 次 mHC HcPre 融合核（TF32 TC）",
+        "label": "80 次 mHC HcPre 融合核：TF32 TC",
         "calls": 160,
         "time_ms": 4.87,
         "gflop": 96.6,
@@ -324,7 +324,7 @@
         "ai_flop_per_byte": 22.8,
         "roofline_bound_tflops": 16.0,
         "roofline_attainment_pct": 123.8,
-        "note": "虽执行 TF32 矩阵指令，但算术强度仅 22.8，冷缓存实测带宽占比 81.0% 至 96.4%（训练期受益于 64 MiB 二级缓存命中）"
+        "note": "虽执行 TF32 矩阵指令，但算术强度仅 22.8，冷缓存实测带宽占比 81.0% 至 96.4%，训练期受益于 64 MiB 二级缓存命中"
       }
     ]
   },
